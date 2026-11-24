@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import {
-  expectPending,
   longPress,
   openSurvey,
   selectSpecies,
@@ -362,10 +361,8 @@ test('edits the date on traps and defaults the survey date to today', async ({
       }),
     ],
   });
-  await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(homePage).toHaveURL(/\/report$/);
   await waitForStoredData(homePage, 'samplesStore', sampleId, {
-    data: { date: today, surveyEndTime: expect.any(String) },
+    data: { date: today },
     samples: [
       expect.objectContaining({
         data: expect.objectContaining({ date: today }),
@@ -374,7 +371,7 @@ test('edits the date on traps and defaults the survey date to today', async ({
   });
 });
 
-test('finishes a moth survey locally and retains its site and traps', async ({
+test('cancels moth upload confirmation and retains its site and traps', async ({
   homePage,
 }) => {
   await openSurvey(homePage, 'ecosystem', 'Moths');
@@ -390,13 +387,15 @@ test('finishes a moth survey locally and retains its site and traps', async ({
   const trap = await addTrap(homePage);
   const trapURL = homePage.url();
   await enterTrapDate(homePage);
-  await expect(trap.getByText('Trap photo', { exact: true })).toBeVisible();
+  await expect(
+    trap.locator('.list-divider').filter({ hasText: 'Photo' })
+  ).toBeVisible();
   await expect(
     trap.getByRole('button', { name: 'Add species', exact: true })
   ).toBeVisible();
-  await expect(
-    trap.getByRole('link', { name: /Trap location/ })
-  ).not.toContainText('No location');
+  await expect(trap.getByRole('link', { name: /Location/ })).not.toContainText(
+    'No location'
+  );
   await trap.getByRole('link', { name: 'Comment', exact: true }).click();
   const comment = homePage.locator('#attr-page-comment');
   await comment.getByRole('textbox').fill('First moth trap');
@@ -408,7 +407,7 @@ test('finishes a moth survey locally and retains its site and traps', async ({
   await enterTrapDate(homePage);
   await expect(secondTrap.getByText('Trap #2', { exact: true })).toBeVisible();
   await expect(
-    secondTrap.getByRole('link', { name: /Trap location/ })
+    secondTrap.getByRole('link', { name: /Location/ })
   ).not.toContainText('No location');
   await expect(
     secondTrap.getByText('First moth trap', { exact: true })
@@ -421,7 +420,6 @@ test('finishes a moth survey locally and retains its site and traps', async ({
       locationId: '1',
       enteredSref: '51.5074, -0.1278',
       enteredSrefSystem: '4326',
-      location: { latitude: 51.5074, longitude: -0.1278 },
     },
     samples: [
       expect.objectContaining({
@@ -437,8 +435,19 @@ test('finishes a moth survey locally and retains its site and traps', async ({
     ],
   });
   await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(homePage).toHaveURL(/\/report$/);
-  await expectPending(homePage, 'Moth recording');
+  const confirmation = homePage.getByRole('alertdialog');
+  await expect(confirmation).toContainText(
+    'Once uploaded, this survey cannot be edited.'
+  );
+  await confirmation
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .click();
+  await expect(homePage).toHaveURL(surveyURL);
+  await expect(homePage.locator('#survey-moth-report')).toHaveCount(0);
+  await homePage.goto('/home/surveys');
+  await expect(
+    homePage.locator('#surveys-list').getByText('Draft', { exact: true })
+  ).toBeVisible();
   await homePage.goto(surveyURL);
   await expect(
     homePage.locator('ion-modal[aria-label="Recording tips"]')

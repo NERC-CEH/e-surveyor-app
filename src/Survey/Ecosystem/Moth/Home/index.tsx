@@ -12,8 +12,10 @@ import { NavContext } from '@ionic/react';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import appModel from 'models/app';
 import Sample, { useValidateCheck } from 'models/sample';
+import { useUserStatusCheck } from 'models/user';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
 import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
+import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
 import config from '../config';
 import Main from './Main';
 
@@ -26,11 +28,26 @@ const HomeController = () => {
   const { isScrolled } = useHeaderScroll();
   const toast = useToast();
   const checkSampleStatus = useValidateCheck(sample);
+  const checkUserStatus = useUserStatusCheck();
+  const showUploadSurveyConfirmation = useUploadSurveyConfirmation();
 
   const onFinish = async () => {
+    if (sample.isSynchronising) return;
+
+    if (sample.isUploaded) {
+      navigate(`${url}/report`);
+      return;
+    }
+
     if (!checkSampleStatus()) return;
 
     try {
+      const isUserOK = await checkUserStatus();
+      if (!isUserOK) return;
+
+      const isConfirmed = await showUploadSurveyConfirmation();
+      if (!isConfirmed) return;
+
       sample.cleanUp();
 
       if (!sample.metadata.saved) {
@@ -39,6 +56,10 @@ const HomeController = () => {
 
       sample.metadata.saved = true;
       await sample.save();
+
+      const isUploaded = await sample.syncRemote(toast.error);
+      if (!isUploaded) return;
+
       appModel.data[`draftId:${config.name}`] = '';
       navigate(`${url}/report`);
     } catch (error) {
@@ -72,7 +93,7 @@ const HomeController = () => {
 
   const finishButton = sample.isSynchronising ? null : (
     <HeaderButton onClick={onFinish} isInvalid={!!sample.validateRemote()}>
-      {sample.metadata.saved ? 'Report' : 'Finish'}
+      {sample.isUploaded ? 'Report' : 'Finish'}
     </HeaderButton>
   );
 
