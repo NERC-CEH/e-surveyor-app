@@ -102,6 +102,8 @@ describe('Occurrence identification', () => {
   it.each([
     { suggestions: [] },
     { suggestions: [{ ...mothSuggestion, warehouseId: NaN }] },
+    { suggestions: [{ ...mothSuggestion, probability: 0 }] },
+    { suggestions: [{ ...mothSuggestion, probability: 0.4999 }] },
   ])(
     'keeps the unknown moth fallback for $suggestions',
     async ({ suggestions }) => {
@@ -115,6 +117,32 @@ describe('Occurrence identification', () => {
       // Then
       expect(occurrence.data.taxon).toEqual(UNKNOWN_SPECIES);
       expect(occurrence.media.every(photo => photo.data.identified)).toBe(true);
+    }
+  );
+
+  it.each([0.5, 0.5001])(
+    'accepts a moth suggestion with probability %p',
+    async probability => {
+      // Given
+      const occurrence = new Occurrence({ media: [{}] });
+      const suggestion = { ...mothSuggestion, probability };
+      identifyImage.mockResolvedValue({
+        classifierVersion: '1',
+        suggestions: [suggestion],
+      });
+
+      // When
+      await occurrence.identify('moth');
+
+      // Then
+      expect(occurrence.data.taxon).toEqual(
+        expect.objectContaining({
+          warehouseId: suggestion.warehouseId,
+          probability,
+        })
+      );
+      expect(occurrence.media).toHaveLength(1);
+      expect(occurrence.media[0].data.identified).toBe(true);
     }
   );
 

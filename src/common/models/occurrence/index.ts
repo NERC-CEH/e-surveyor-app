@@ -27,6 +27,8 @@ import {
   Response as PlantNetResponse,
 } from './services/indiciaAI/plantNetResponse.d';
 
+const MOTH_IDENTIFICATION_THRESHOLD = 0.5;
+
 type PlantNetTaxonAttrs = {
   images?: Image[];
 };
@@ -280,7 +282,12 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
 
     const topSuggestion = suggestions[0];
     const isNonUKSpecies = !Number.isFinite(topSuggestion?.warehouseId);
-    if (!topSuggestion || isNonUKSpecies) {
+
+    if (
+      !topSuggestion ||
+      isNonUKSpecies ||
+      topSuggestion.probability < MOTH_IDENTIFICATION_THRESHOLD
+    ) {
       this.data.taxon = UNKNOWN_SPECIES;
       return;
     }
