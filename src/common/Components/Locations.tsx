@@ -25,8 +25,8 @@ const LocationsController = () => {
 
   const onCreateLocation = () => navigate('/survey/habitat/location');
 
-  const addButton = !isPartOfSurvey && (
-    <HeaderButton onClick={onCreateLocation}>Add</HeaderButton>
+  const addButton = (
+    <HeaderButton onClick={onCreateLocation}>Add New</HeaderButton>
   );
 
   const onSelectLocation = (loc?: Location) => {
