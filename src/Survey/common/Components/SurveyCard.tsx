@@ -8,6 +8,7 @@ type Props = {
   description?: ReactNode;
   className?: string;
   link?: string;
+  buttonLabel?: string;
   moreInfo?: ReactNode;
 };
 
@@ -16,6 +17,7 @@ const SurveyCard = ({
   header,
   description,
   link,
+  buttonLabel = 'Start Survey',
   moreInfo,
   className,
 }: Props) => {
@@ -46,7 +48,7 @@ const SurveyCard = ({
               className="font-bold mt-4 mx-auto py-1 "
               color="secondary"
             >
-              Start Survey
+              {buttonLabel}
             </Button>
           )}
 

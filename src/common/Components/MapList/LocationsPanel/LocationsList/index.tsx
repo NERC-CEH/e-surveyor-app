@@ -51,7 +51,7 @@ const SitesList = ({
       key={location.cid}
       latitude={parseFloat(location.data.lat)}
       longitude={parseFloat(location.data.lon)}
-      name={location.data.name || 'Location'}
+      name={location.data.name || 'Site'}
       distance={distance}
       onClick={() => onSelect?.(location)}
       isSelected={!!selectedLocationId && location.id === selectedLocationId}
@@ -81,9 +81,7 @@ const SitesList = ({
           {entries}
         </>
       ) : (
-        <InfoBackgroundMessage>
-          You have no saved locations.
-        </InfoBackgroundMessage>
+        <InfoBackgroundMessage>You have no saved sites.</InfoBackgroundMessage>
       )}
     </IonList>
   );

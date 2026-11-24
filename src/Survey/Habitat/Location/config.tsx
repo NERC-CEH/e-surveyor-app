@@ -87,7 +87,7 @@ const attrs = {
 
 const survey = {
   name: 'habitat-location',
-  label: 'Habitat Type',
+  label: 'My Sites',
   baseURL: '/survey/habitat/location',
   icon: locationOutline,
 

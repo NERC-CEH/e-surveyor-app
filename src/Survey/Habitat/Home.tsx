@@ -24,7 +24,7 @@ const HabitatHome = () => {
         </StarsBackground>
         <div className="list">
           <SurveyCard
-            header="Habitat Type"
+            header="My Sites"
             description={
               <>
                 This survey captures the location of your monitoring site,
@@ -51,7 +51,8 @@ const HabitatHome = () => {
               </>
             }
             className="-mt-8"
-            link={locationSurvey.baseURL}
+            link="/settings/locations"
+            buttonLabel="Open My Sites"
             icon={locationSurvey.icon}
           />
 

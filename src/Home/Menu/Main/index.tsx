@@ -109,7 +109,7 @@ const MenuMain = ({
           </IonItem>
           <IonItem routerLink="/settings/locations" detail>
             <IonIcon icon={locationOutline} size="small" slot="start" />
-            <T>Locations</T>
+            <T>My Sites</T>
           </IonItem>
         </div>
 

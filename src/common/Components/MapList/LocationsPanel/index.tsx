@@ -117,7 +117,7 @@ const LocationsPanel = ({
                 prefix={<IonIcon icon={informationCircleOutline} />}
                 color="primary"
               >
-                Your sites come from the Habitat Type survey.
+                Your sites come from My Sites.
               </InfoMessage>
 
               <LocationsList

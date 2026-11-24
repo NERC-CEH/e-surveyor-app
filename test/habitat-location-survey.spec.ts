@@ -1,8 +1,18 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { openSurvey, waitForStoredData } from './utils';
+import { waitForStoredData } from './utils';
+
+async function addNewSite(page: Page) {
+  await page.locator('ion-router-link[router-link="/survey/habitat"]').click();
+  await page.getByRole('button', { name: 'Open My Sites' }).click();
+  const locations = page.locator('#locations');
+  await expect(locations).toBeVisible();
+  await locations.getByRole('button', { name: 'Add New' }).click();
+  await expect(page.locator('#location-location')).toBeVisible();
+}
 
 test('requires a site name and coordinates', async ({ homePage }) => {
-  await openSurvey(homePage, 'habitat', 'Habitat Type');
+  await addNewSite(homePage);
   await homePage.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(homePage.locator('#location-location')).toBeVisible();
   await expect(homePage.locator('#location-details')).not.toBeVisible();
@@ -11,7 +21,7 @@ test('requires a site name and coordinates', async ({ homePage }) => {
 test('sets up a habitat site and preserves its draft without confirming an upload', async ({
   homePage,
 }) => {
-  await openSurvey(homePage, 'habitat', 'Habitat Type');
+  await addNewSite(homePage);
   await homePage
     .getByRole('textbox', { name: 'Site name' })
     .fill('North meadow');

@@ -79,7 +79,7 @@ const LocationsController = () => {
 
   return (
     <IonPage id="locations">
-      <Header title="Locations" rightSlot={addButton} />
+      <Header title="My sites" rightSlot={addButton} />
       <MainLocations
         pendingLocations={pendingLocations}
         uploadedLocations={uploadedLocations}
