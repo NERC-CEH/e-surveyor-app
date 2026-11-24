@@ -20,6 +20,7 @@
     "make:all": "npm run make:data && npm run make:species:data && npm run make:species:commonNames",
     "make:data": "cd src/common/data && tsx make.ts",
     "make:data:moths": "cd src/common/data/moths && tsx make.ts",
+    "make:data:moth-species": "cd src/common/data/moths && tsx make-species.ts",
     "make:data:species": "cd src/common/data/species && tsx make.ts",
     "make:data:commonNames": "cd src/common/data/commonNames && tsx make.ts"
   },

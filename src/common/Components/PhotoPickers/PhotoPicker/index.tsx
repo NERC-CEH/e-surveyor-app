@@ -48,6 +48,7 @@ type Props = {
   model: Sample | Occurrence | Location;
   allowToCrop?: boolean;
   onChange?: () => void;
+  showDeleteButton?: boolean;
 };
 
 const useOnBackButton = (onCancelEdit: () => void, editImage?: Media) => {
@@ -72,7 +73,12 @@ const useOnBackButton = (onCancelEdit: () => void, editImage?: Media) => {
   useEffect(hideModal, [editImage]);
 };
 
-const AppPhotoPicker = ({ model, allowToCrop = true, onChange }: Props) => {
+const AppPhotoPicker = ({
+  model,
+  allowToCrop = true,
+  onChange,
+  showDeleteButton = false,
+}: Props) => {
   const [editImage, setEditImage] = useState<Media>();
   const toast = useToast();
 
@@ -131,6 +137,8 @@ const AppPhotoPicker = ({ model, allowToCrop = true, onChange }: Props) => {
       isPlatform('hybrid') ? Capacitor.convertFileSrc(savedURL) : savedURL
     );
     Object.assign(image?.data, { ...newImageModel.data, species: null });
+    delete image.data.queued;
+    image.syncedAt = undefined;
 
     if (!image.parent) {
       // came straight from camera rather than editing existing
@@ -165,7 +173,7 @@ const AppPhotoPicker = ({ model, allowToCrop = true, onChange }: Props) => {
         onAdd={onAdd}
         value={model.media}
         Gallery={GalleryWithClassification}
-        Image={Image}
+        Image={showDeleteButton ? undefined : Image}
         onRemove={onRemove}
         galleryProps={{
           onCrop: onCropExisting,

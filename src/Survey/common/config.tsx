@@ -290,7 +290,10 @@ type OccurrenceConfig = {
   render?: BlockT[] | ((model: Occurrence) => BlockT[]);
   attrs: Attrs;
   create?: (options: OccurrenceCreateOptions) => Occurrence;
-  verify?: (data: Record<string, unknown>) => z.ZodError | null | undefined;
+  verify?: (
+    data: Record<string, unknown>,
+    model: Occurrence
+  ) => z.ZodError | null | undefined;
   modifySubmission?: (
     submission: SampleSubmission,
     model: Occurrence

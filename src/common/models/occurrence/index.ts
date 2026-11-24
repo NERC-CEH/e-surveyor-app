@@ -256,12 +256,12 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
   }
 
   async identifyMoth() {
-    await this.media[0].uploadFile();
-    const url = this.media[0].getRemoteURL();
+    const photos = [...this.media];
+    await Promise.all(photos.map(photo => photo.uploadFile()));
 
     const res = await identifyImage({
       model: 'waarneming',
-      images: [url],
+      images: photos.map(photo => photo.getRemoteURL()),
       url: config.backend.url,
       getAccessToken: () => userModel.getAccessToken(),
       listId: 15, // UKSI
@@ -274,7 +274,9 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
       sp2.probability - sp1.probability;
     suggestions.sort(byScore);
 
-    this.media[0].data.identified = true;
+    photos.forEach(photo => {
+      photo.data.identified = true;
+    });
 
     const topSuggestion = suggestions[0];
     const isNonUKSpecies = !Number.isFinite(topSuggestion?.warehouseId);

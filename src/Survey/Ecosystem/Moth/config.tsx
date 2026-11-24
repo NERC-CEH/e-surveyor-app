@@ -1,8 +1,8 @@
 import { chatboxOutline } from 'ionicons/icons';
-import { object, string } from 'zod';
+import { array, number, object, string, unknown } from 'zod';
 import {
   dateFormat,
-  toISOTimezoneString,
+  dateFormatISO,
   updateModelLocation,
   type SampleSubmission,
 } from '@flumens';
@@ -13,20 +13,10 @@ import Occurrence, { Taxon } from 'models/occurrence';
 import {
   Survey,
   locationAttr,
-  attachClassifierResults,
   locationSchema,
+  attachClassifierResults,
   occurrenceAbundanceAttr,
 } from 'Survey/common/config';
-
-export const habitatValues = [
-  { value: 'Arable field margin', id: 22140 },
-  { value: 'Woodland', id: 22169 },
-  { value: 'Meadow', id: 22171 },
-  { value: 'Rough ground', id: 22141 },
-  { value: 'Pond/Lake', id: 22170 },
-  { value: 'Downland', id: 22172 },
-  { value: 'Other (please specify)', id: 22142 },
-];
 
 const commentAttr = {
   menuProps: { icon: chatboxOutline, skipValueTranslation: true },
@@ -46,6 +36,48 @@ const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
 
 const classifierID = 20098;
 
+const trapAttrs = {
+  date: {
+    remote: { values: (date: string) => dateFormat.format(new Date(date)) },
+  },
+  location: locationAttr,
+  comment: commentAttr,
+};
+
+const occurrenceConfig: NonNullable<Survey['occ']> = {
+  attrs: {
+    taxon: {
+      remote: {
+        id: 'taxa_taxon_list_id',
+        values: (taxon: Taxon) => taxon.warehouseId,
+      },
+    },
+  },
+
+  verify: (attrs, occurrence: Occurrence) =>
+    object({
+      taxon: object({}, { error: 'Moth has not been identified.' }),
+      photos: number().min(1, 'Please add at least one photo of the moth.'),
+    }).safeParse({ ...attrs, photos: occurrence.media.length }).error,
+
+  create({ taxon, photo }) {
+    const occ = new Occurrence({
+      data: {
+        taxon,
+        [occurrenceAbundanceAttr.id]: 1,
+      },
+    });
+
+    if (photo) occ.media.push(photo);
+
+    return occ;
+  },
+
+  modifySubmission(submission: SampleSubmission, occ: Occurrence) {
+    return attachClassifierResults(submission, occ, classifierID);
+  },
+};
+
 const survey: Survey = {
   id: 763,
   name: 'moth',
@@ -54,77 +86,63 @@ const survey: Survey = {
   icon,
 
   attrs: {
-    location: locationAttr,
-
+    date: trapAttrs.date,
     surveyEndTime: {
       remote: {
         id: 1386,
-        values: (date: number) => dateTimeFormat.format(new Date(date)),
+        values: (date: string) => dateTimeFormat.format(new Date(date)),
       },
     },
-
-    date: {
-      remote: { values: (date: number) => dateFormat.format(new Date(date)) },
-    },
-
-    habitat: { remote: { id: 1866, values: habitatValues } },
-    otherHabitat: { remote: { id: 1867 } },
-    comment: commentAttr,
   },
 
-  occ: {
-    attrs: {
-      taxon: {
-        remote: {
-          id: 'taxa_taxon_list_id',
-          values: (taxon: Taxon) => taxon.warehouseId,
+  smp: {
+    attrs: trapAttrs,
+    occ: occurrenceConfig,
+
+    create() {
+      const trap = new Sample({
+        data: {
+          surveyId: survey.id,
+          enteredSrefSystem: 4326,
         },
-      },
+      });
+
+      trap.startGPS(loc => updateModelLocation(trap, loc));
+
+      return trap;
     },
 
     verify: attrs =>
       object({
-        taxon: object({}, { error: 'Moth has not been identified.' }),
+        date: string({ error: 'Date is missing.' }).min(1, 'Date is missing.'),
+        location: locationSchema.nullish(),
       }).safeParse(attrs).error,
-
-    create({ taxon, photo }) {
-      const occ = new Occurrence({
-        data: {
-          taxon,
-          [occurrenceAbundanceAttr.id]: 1,
-        },
-      });
-
-      if (photo) occ.media.push(photo);
-
-      return occ;
-    },
-
-    modifySubmission(submission: SampleSubmission, occ: Occurrence) {
-      return attachClassifierResults(submission, occ, classifierID);
-    },
   },
 
-  verify: attrs =>
-    object({
-      location: locationSchema,
-      date: string({ error: 'Date is missing.' }).nullable(),
-    }).safeParse(attrs).error,
+  verify: (attrs, sample) => {
+    const { error } = object({
+      locationId: string({ error: 'Site is missing.' }).min(
+        1,
+        'Site is missing.'
+      ),
+      date: string({ error: 'Date is missing.' }).min(1, 'Date is missing.'),
+    }).safeParse(attrs);
+
+    if (error) return error;
+
+    return array(unknown())
+      .min(1, 'Please add at least one trap.')
+      .safeParse(sample.samples).error;
+  },
 
   create() {
-    const sample = new Sample({
+    return new Sample({
       data: {
         surveyId: survey.id,
         training: appModel.data.useTraining,
-        surveyEndTime: toISOTimezoneString(new Date()),
-        location: null,
-        enteredSrefSystem: 4326,
+        date: dateFormatISO.format(new Date()),
       },
     });
-
-    sample.startGPS(loc => updateModelLocation(sample, loc));
-
-    return sample;
   },
 };
 

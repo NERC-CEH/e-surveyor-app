@@ -51,7 +51,7 @@ type Props = {
   onTrapDelete: (sample: Sample) => void;
 };
 
-const Trap = ({ sample: trapSample, onTrapDelete }: Props) => {
+const TrapListItem = ({ sample: trapSample, onTrapDelete }: Props) => {
   const match = useRouteMatch();
 
   const onTrapDeleteWrap = () => onTrapDelete(trapSample);
@@ -71,7 +71,12 @@ const Trap = ({ sample: trapSample, onTrapDelete }: Props) => {
 
   return (
     <IonItemSliding key={trapSample.cid} {...contextMenuProps}>
-      <IonItem routerLink={`${match.url}/trap/${trapSample.cid}`} detail>
+      <IonItem
+        routerLink={`${match.url}/trap/${trapSample.cid}`}
+        lines="none"
+        detail
+        className="[--padding-start:9px] [--padding-top:5px] [--padding-bottom:5px]"
+      >
         <div className="flex items-center gap-2">
           {getTrapPhoto(trapSample)}
           <h3>{trapSample.getPrettyName()}</h3>
@@ -89,4 +94,4 @@ const Trap = ({ sample: trapSample, onTrapDelete }: Props) => {
   );
 };
 
-export default Trap;
+export default TrapListItem;

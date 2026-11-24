@@ -9,7 +9,8 @@ const useNewnessCheck = (sample: Sample) => {
   // collect unique TVK keys from all occurrences
   const externalKeys = [
     ...new Set(
-      sample.occurrences
+      sample.samples
+        .flatMap(trap => trap.occurrences)
         .map(occ => occ.data.taxon?.tvk)
         .filter((tvk): tvk is string => !!tvk)
     ),

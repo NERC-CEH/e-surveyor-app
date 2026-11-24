@@ -1,5 +1,7 @@
 import beetleSurveyConfig from 'Survey/Ecosystem/Beetle/config';
-import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
+import mothSurveyConfig, {
+  UNKNOWN_SPECIES,
+} from 'Survey/Ecosystem/Moth/config';
 import Occurrence from '.';
 import Media from '../image';
 import identifyImage from './services/indiciaAI';
@@ -54,6 +56,87 @@ describe('Occurrence identification', () => {
     expect(occurrence.media[0].data.identified).toBe(true);
     expect(occurrence.isIdentifying).toBe(false);
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('sends all moth photos in one request and selects the highest score', async () => {
+    // Given
+    const occurrence = new Occurrence({
+      media: [{ data: { identified: true } }, {}],
+    });
+    const originalPhoto = occurrence.media[0];
+    const newPhoto = occurrence.media[1];
+    Media.prototype.getRemoteURL
+      .mockReturnValueOnce('old-photo')
+      .mockReturnValueOnce('new-photo');
+    const lowerSuggestion = { ...mothSuggestion, probability: 0.1 };
+    identifyImage.mockResolvedValue({
+      classifierVersion: '1',
+      suggestions: [lowerSuggestion, mothSuggestion],
+    });
+
+    // When
+    await occurrence.identify('moth');
+
+    // Then
+    expect(Media.prototype.uploadFile).toHaveBeenCalledTimes(2);
+    expect(identifyImage).toHaveBeenCalledTimes(1);
+    expect(identifyImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        images: ['old-photo', 'new-photo'],
+        listId: 15,
+        taxonGroupId: 114,
+      })
+    );
+    expect(originalPhoto.data.identified).toBe(true);
+    expect(newPhoto.data.identified).toBe(true);
+    expect(occurrence.canReIdentify()).toBe(false);
+    expect(occurrence.data.taxon).toEqual(
+      expect.objectContaining({
+        probability: mothSuggestion.probability,
+        warehouseId: mothSuggestion.warehouseId,
+        suggestions: [mothSuggestion, lowerSuggestion],
+      })
+    );
+  });
+
+  it.each([
+    { suggestions: [] },
+    { suggestions: [{ ...mothSuggestion, warehouseId: NaN }] },
+  ])(
+    'keeps the unknown moth fallback for $suggestions',
+    async ({ suggestions }) => {
+      // Given
+      const occurrence = new Occurrence({ media: [{}, {}] });
+      identifyImage.mockResolvedValue({ classifierVersion: '1', suggestions });
+
+      // When
+      await occurrence.identify('moth');
+
+      // Then
+      expect(occurrence.data.taxon).toEqual(UNKNOWN_SPECIES);
+      expect(occurrence.media.every(photo => photo.data.identified)).toBe(true);
+    }
+  );
+
+  it('does not identify or change the taxon when a moth photo upload fails', async () => {
+    // Given
+    const occurrence = new Occurrence({
+      data: { taxon: mothSuggestion },
+      media: [{}, {}],
+    });
+    Media.prototype.uploadFile
+      .mockResolvedValueOnce(true)
+      .mockRejectedValueOnce(new Error('Upload failed'));
+
+    // When
+    const identification = occurrence.identify('moth');
+
+    // Then
+    await expect(identification).rejects.toThrow('Upload failed');
+    expect(identifyImage).not.toHaveBeenCalled();
+    expect(occurrence.data.taxon).toEqual(mothSuggestion);
+    expect(occurrence.media.every(photo => !photo.data.identified)).toBe(true);
+    expect(occurrence.isIdentifying).toBe(false);
   });
 
   it('identifies and reidentifies a standalone beetle without saving a record', async () => {

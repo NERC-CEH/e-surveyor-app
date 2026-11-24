@@ -68,6 +68,8 @@ const AppPhotoPicker = ({
 
     const newImageModel = await Media.getImageModel(image);
     Object.assign(editImage?.data, newImageModel.data);
+    delete editImage.data.queued;
+    editImage.syncedAt = undefined;
     if (editImage.isPersistent) {
       if (editImage.isPersistent()) editImage.save();
     } else {

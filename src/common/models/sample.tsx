@@ -34,7 +34,7 @@ import soilSurveyConfig, {
   sampleNameAttr,
   wormCountAttr,
 } from 'Survey/Soil/Generic/config';
-import { dateAttr, Survey } from 'Survey/common/config';
+import { dateAttr, MachineInvolvement, Survey } from 'Survey/common/config';
 import plantInteractions, { Interaction } from '../data/plant_interactions';
 import GPSExtension from './GPSExt';
 import Media from './image';
@@ -210,10 +210,9 @@ export default class Sample extends SampleModel<Data, Metadata> {
 
     // listen for network update
     const autoIdentifyIfCameOnline = (isOnline?: boolean) => {
-      if (!this.occurrences[0]) return;
-
       const { useAutoIDWhenBackOnline } = appModel.data;
-      if (!isOnline || this.isIdentifying() || !useAutoIDWhenBackOnline) return;
+
+      if (!isOnline || !useAutoIDWhenBackOnline) return;
 
       if (
         appModel.data.useWiFiDataConnection &&
@@ -221,7 +220,26 @@ export default class Sample extends SampleModel<Data, Metadata> {
       )
         return;
 
-      this.occurrences[0].identify();
+      this.occurrences.forEach(occurrence => {
+        const humanSelected = [
+          MachineInvolvement.HUMAN,
+          MachineInvolvement.HUMAN_ACCEPTED_LESS_PREFERRED_LOW,
+          MachineInvolvement.HUMAN_ACCEPTED_LESS_PREFERRED,
+          MachineInvolvement.HUMAN_ACCEPTED_PREFERRED,
+        ].includes(
+          occurrence.data.taxon?.machineInvolvement ?? MachineInvolvement.NONE
+        );
+
+        if (
+          humanSelected ||
+          occurrence.isUploaded ||
+          occurrence.isIdentifying ||
+          !occurrence.canReIdentify()
+        )
+          return;
+
+        occurrence.identify().catch(console.error);
+      });
     };
 
     const listenToOnlineChange = () => device.isOnline;
@@ -248,7 +266,10 @@ export default class Sample extends SampleModel<Data, Metadata> {
   getPrettyName() {
     if (!this.parent || this.data.surveyId === pointSurveyConfig.id) return '';
 
-    if (this.data.surveyId === beetleSurveyConfig.id) {
+    if (
+      this.data.surveyId === beetleSurveyConfig.id ||
+      this.data.surveyId === mothSurveyConfig.id
+    ) {
       const byId = ({ cid }: Sample) => cid === this.cid;
       const index = this.parent.samples.findIndex(byId);
 

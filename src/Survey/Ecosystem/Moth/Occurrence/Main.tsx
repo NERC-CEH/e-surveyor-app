@@ -1,38 +1,72 @@
 import { observer } from 'mobx-react';
+import { useRouteMatch } from 'react-router';
 import { Block, Main, Button } from '@flumens';
 import { IonItem } from '@ionic/react';
-import Doughnut from 'common/Components/Doughnut';
 import Occurrence from 'models/occurrence';
-import { occurrenceAbundanceAttr } from 'Survey/common/config';
+import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
+import SpeciesConfidence from 'Survey/common/Components/SpeciesConfidence';
+import {
+  MachineInvolvement,
+  occurrenceAbundanceAttr,
+} from 'Survey/common/config';
 
 type Props = {
   occurrence: Occurrence;
   isDisabled: boolean;
   onDelete: () => void;
+  onPhotosChange: () => void;
+  onReidentify: () => void;
 };
 
-const OccurrenceMain = ({ occurrence, isDisabled, onDelete }: Props) => {
+const OccurrenceMain = ({
+  occurrence,
+  isDisabled,
+  onDelete,
+  onPhotosChange,
+  onReidentify,
+}: Props) => {
+  const { url } = useRouteMatch();
   const species = occurrence.getSpecies();
 
   const recordAttrs = { isDisabled, record: occurrence.data };
 
-  const image = occurrence.media[0]?.getURL();
-
   return (
     <Main className="relative">
       <div className="mt-2 flex flex-col pb-5">
-        <div className="flex flex-col gap-3 m-2.5">
-          <div className="rounded-list">
-            <IonItem className="ps-ion-1 pe-ion-i-1" lines="full">
-              <div className="flex gap-2 w-full items-center">
-                <div className="list-avatar m-1">
-                  <img src={image} alt="" className="size-full object-cover" />
-                </div>
+        <div className="list gap-4">
+          <div className="rounded-list rounded-lg overflow-hidden">
+            <div className="list-divider flex items-center justify-between">
+              <span>Photos</span>
+              {!isDisabled && (
+                <Button
+                  className="px-2 py-1 text-sm"
+                  onPress={onReidentify}
+                  isDisabled={
+                    !occurrence.media.length || occurrence.isIdentifying
+                  }
+                >
+                  {occurrence.isIdentifying ? 'Identifying…' : 'Re-identify'}
+                </Button>
+              )}
+            </div>
+            <PhotoPicker model={occurrence} onChange={onPhotosChange} />
+          </div>
 
-                <div className="flex flex-col w-full">
-                  {species?.commonName && (
+          <div className="rounded-list rounded-lg overflow-hidden">
+            <IonItem
+              className="ps-ion-1 pe-ion-i-1"
+              lines="full"
+              button
+              routerLink={`${url}/species`}
+              disabled={isDisabled}
+              detail={false}
+              aria-label="Select species"
+            >
+              <div className="flex gap-2 w-full items-center">
+                <div className="flex flex-col flex-1 min-w-0 py-2 pl-3">
+                  {(species?.commonName || !species?.scientificName) && (
                     <div className="font-semibold line-clamp-1">
-                      {species?.commonName}
+                      {species?.commonName || 'Select species'}
                     </div>
                   )}
                   <div className="italic line-clamp-1">
@@ -40,7 +74,12 @@ const OccurrenceMain = ({ occurrence, isDisabled, onDelete }: Props) => {
                   </div>
                 </div>
 
-                <Doughnut probability={species?.probability || 0} />
+                <SpeciesConfidence
+                  probability={species?.probability || 0}
+                  isHumanSelected={
+                    species?.machineInvolvement === MachineInvolvement.HUMAN
+                  }
+                />
               </div>
             </IonItem>
 
@@ -51,7 +90,7 @@ const OccurrenceMain = ({ occurrence, isDisabled, onDelete }: Props) => {
         {!isDisabled && (
           <Button
             color="danger"
-            className="mx-auto mt-4 w-fit px-5 absolute bottom-10 left-1/2 -translate-x-1/2 shadow-md"
+            className="mx-auto mt-10 w-fit px-5 shadow-md"
             onPress={onDelete}
           >
             Delete

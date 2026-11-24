@@ -98,7 +98,7 @@ const Suggestions = ({
   }
 
   return (
-    <div id="suggestions" className="list mx-2.5">
+    <div id="suggestions" className="list mx-2.5 gap-0!">
       {suggestionsList}
     </div>
   );

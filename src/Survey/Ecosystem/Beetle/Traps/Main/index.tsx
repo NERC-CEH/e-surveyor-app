@@ -5,8 +5,8 @@ import { IonList, IonIcon } from '@ionic/react';
 import { byDate } from 'models/collections/samples';
 import Sample from 'models/sample';
 import InfoBackgroundMessage from 'Components/InfoBackgroundMessage';
+import TrapListItem from 'Survey/common/Components/TrapListItem';
 import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
-import Trap from './Trap';
 import './styles.scss';
 
 type Props = {
@@ -37,7 +37,11 @@ const MainComponent = ({ sample, onAddNewTrap, onTrapDelete }: Props) => {
             <div>{sample.samples.length}</div>
           </div>
           {traps.map((smp: Sample) => (
-            <Trap key={smp.cid} sample={smp} onTrapDelete={onTrapDelete} />
+            <TrapListItem
+              key={smp.cid}
+              sample={smp}
+              onTrapDelete={onTrapDelete}
+            />
           ))}
         </div>
       </IonList>

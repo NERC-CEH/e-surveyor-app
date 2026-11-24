@@ -12,10 +12,10 @@ import {
 } from '@ionic/react';
 import Suggestions from './components/Suggestions';
 import './styles.scss';
-import SpeciesSearchEngine from './utils/searchEngine';
+import SpeciesSearchEngine, { type SpeciesList } from './utils/searchEngine';
 import type { Species } from './utils/searchHelpers';
 
-export type { Species };
+export type { Species, SpeciesList };
 
 const MIN_SEARCH_LENGTH = 2;
 
@@ -34,10 +34,11 @@ const annotateRecordedTaxa = (
 type Props = {
   onSpeciesSelected: (species: Species, edit: boolean) => void;
   recordedTaxa?: number[];
+  species?: SpeciesList;
 };
 
 const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
-  { recordedTaxa, onSpeciesSelected },
+  { recordedTaxa, onSpeciesSelected, species },
   ref
 ) => {
   const input = useRef<HTMLIonSearchbarElement>(null);
@@ -61,7 +62,9 @@ const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
     newSearchPhrase = (newSearchPhrase || '').toLowerCase();
 
     // search
-    const newSearchResults = await SpeciesSearchEngine.search(newSearchPhrase);
+    const newSearchResults = await SpeciesSearchEngine.search(newSearchPhrase, {
+      species,
+    });
 
     const annotatedSearchResults = annotateRecordedTaxa(
       newSearchResults,

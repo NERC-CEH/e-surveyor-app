@@ -35,7 +35,8 @@ const ReportMain = ({ sample, newnessMap }: Props) => {
   const uniqueSpeciesObj: Record<string, Occurrence> = {};
   const uniqueSpeciesObjCount: Record<string, number> = {};
 
-  sample.occurrences.forEach(occ => {
+  const occurrences = sample.samples.flatMap(trap => trap.occurrences);
+  occurrences.forEach(occ => {
     const { taxon } = occ.data;
     if (!taxon) return;
 
@@ -68,7 +69,7 @@ const ReportMain = ({ sample, newnessMap }: Props) => {
           <div className="relative">
             <div className="list-avatar">
               <img
-                src={occ.media[0].getURL()}
+                src={occ.media[0]?.getURL()}
                 alt=""
                 className="w-full h-full"
               />
@@ -104,7 +105,7 @@ const ReportMain = ({ sample, newnessMap }: Props) => {
       <div className="list">
         <div className="flex items-center justify-between rounded-md bg-white px-4 py-2">
           <span>Number of individuals</span>
-          <Badge className="text-lg">{`${sample.occurrences.length}`}</Badge>
+          <Badge className="text-lg">{`${occurrences.length}`}</Badge>
         </div>
 
         <div className="flex items-center justify-between rounded-md bg-white px-4 py-2">

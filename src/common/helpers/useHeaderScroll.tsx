@@ -28,7 +28,7 @@ const HeaderScrollHandlerContext = createContext<ScrollHandler | undefined>(
   undefined
 );
 
-const DEFAULT_THRESHOLD = 50;
+const DEFAULT_THRESHOLD = 0;
 
 export const HeaderScrollProvider = ({
   children,

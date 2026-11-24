@@ -7,7 +7,7 @@ import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import appModel, { SeedMix } from 'common/models/app';
 import Sample from 'models/sample';
 import InfoButtonPopover from 'Components/InfoButton';
-import LocationCard from 'Survey/Habitat/Free/Home/LocationCard';
+import LocationCard from 'Survey/common/Components/LocationCard';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
 import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
 import {

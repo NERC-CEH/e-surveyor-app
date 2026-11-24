@@ -3,10 +3,14 @@ import type { Species } from './searchHelpers';
 
 const MAX_RESULTS = 200;
 
-export default (normSearchPhrase: string, results: Species[]) => {
+export default (
+  normSearchPhrase: string,
+  results: Species[],
+  names: Omit<Species, 'foundInName'>[] = speciesNames
+) => {
   const commonNames: Species[] = [];
 
-  speciesNames.forEach(
+  names.forEach(
     ({
       warehouseId,
       scientificName,
@@ -17,7 +21,7 @@ export default (normSearchPhrase: string, results: Species[]) => {
       frequency,
     }) => {
       if (
-        commonName.match(new RegExp(normSearchPhrase, 'i')) &&
+        commonName?.match(new RegExp(normSearchPhrase, 'i')) &&
         results.length + commonNames.length <= MAX_RESULTS
       ) {
         commonNames.push({

@@ -1,6 +1,7 @@
 /** ****************************************************************************
  * Generates species list suggestions.
  **************************************************************************** */
+import commonNames from 'common/data/commonNames/index.json';
 import species from 'common/data/species/index.json';
 import searchCommonNames from './commonNamesSearch';
 import searchSciNames from './scientificNamesSearch';
@@ -8,8 +9,19 @@ import type { Genera, Species } from './searchHelpers';
 
 const MAX = 300;
 
+export type SpeciesList = {
+  scientificNames: Genera;
+  commonNames: Omit<Species, 'foundInName'>[];
+};
+
+const plantSpecies: SpeciesList = {
+  scientificNames: species as Genera,
+  commonNames,
+};
+
 type Options = {
   maxResults?: number;
+  species?: SpeciesList;
 };
 
 const API = {
@@ -44,15 +56,23 @@ const API = {
     // normalize the search phrase
     const normSearchPhrase = searchPhrase.toLowerCase();
 
-    searchCommonNames(normSearchPhrase, results);
+    const speciesList = options.species || plantSpecies;
+    searchCommonNames(normSearchPhrase, results, speciesList.commonNames);
+    const names = Object.fromEntries(
+      speciesList.commonNames.map(taxon => [
+        taxon.scientificName,
+        taxon.commonName || '',
+      ])
+    );
 
     // search sci names
     searchSciNames(
-      species as Genera,
+      speciesList.scientificNames,
       normSearchPhrase,
       results,
       maxResults,
-      false
+      false,
+      names
     );
 
     const byFrequency = (t1: Species, t2: Species) =>

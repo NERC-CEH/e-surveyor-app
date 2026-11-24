@@ -12,7 +12,7 @@ import {
   SPECIES_FREQUENCY_INDEX,
   SPECIES_DIFFICULTY_INDEX,
 } from 'common/data/species/constants';
-import commonNamesIndex from 'common/data/uksi_plants.names.json';
+import plantNames from 'common/data/uksi_plants.names.json';
 import helpers, {
   type Genera,
   type Genus,
@@ -30,7 +30,8 @@ function search(
   searchPhrase: string,
   results: Species[],
   maxResults: number,
-  hybridRun: boolean
+  hybridRun: boolean,
+  commonNamesIndex: Record<string, string> = plantNames
 ) {
   const searchWords = searchPhrase.split(' ');
 
@@ -51,7 +52,7 @@ function search(
 
   // check if hybrid eg. X Cupressocyparis
   if (!hybridRun && searchPhrase.match(/X\s.*/i)) {
-    search(species, searchPhrase, results, maxResults, true);
+    search(species, searchPhrase, results, maxResults, true, commonNamesIndex);
   }
 
   // find first match in array
@@ -73,7 +74,7 @@ function search(
       const speciesArray = speciesEntry[GENUS_SPECIES_INDEX];
 
       let fullRes: Species;
-      if (!otherWordsRegex && speciesEntry[GENUS_TAXON_INDEX]) {
+      if (!otherWordsRegex && speciesEntry[GENUS_ID_INDEX]) {
         // no need to add genus if searching for species
         // why speciesEntry[WAREHOUSE_INDEX] see 'sandDustHack' in generator
         const scientificName = speciesEntry[GENUS_TAXON_INDEX];
@@ -82,9 +83,7 @@ function search(
           foundInName: 'scientificName',
           warehouseId: speciesEntry[GENUS_ID_INDEX],
           scientificName,
-          commonName: (commonNamesIndex as Record<string, string>)[
-            scientificName
-          ],
+          commonName: commonNamesIndex[scientificName],
           tvk: speciesEntry[GENUS_TVK_INDEX],
         };
         results.push(fullRes);
@@ -100,9 +99,7 @@ function search(
         ) {
           const speciesInArray = speciesArray[speciesIndex];
           const scientificName = `${speciesEntry[GENUS_TAXON_INDEX]} ${speciesInArray[SPECIES_TAXON_INDEX]}`;
-          const commonName = (commonNamesIndex as Record<string, string>)[
-            scientificName
-          ];
+          const commonName = commonNamesIndex[scientificName];
 
           if (
             !otherWordsRegex ||
@@ -137,13 +134,28 @@ function searchMulti(
   searchPhrase: string,
   results: Species[],
   maxResults: number,
-  hybridRun: boolean
+  hybridRun: boolean,
+  commonNamesIndex: Record<string, string> = plantNames
 ) {
-  search(species, searchPhrase, results, maxResults, hybridRun);
+  search(
+    species,
+    searchPhrase,
+    results,
+    maxResults,
+    hybridRun,
+    commonNamesIndex
+  );
 
   const isOneWord = searchPhrase.split(' ').length;
   if (isOneWord) {
-    search(species, `. ${searchPhrase}`, results, maxResults, hybridRun);
+    search(
+      species,
+      `. ${searchPhrase}`,
+      results,
+      maxResults,
+      hybridRun,
+      commonNamesIndex
+    );
   }
 
   const is5CharacterShortcut = searchPhrase.length === 5;
@@ -152,7 +164,14 @@ function searchMulti(
       0,
       3
     )} ${searchPhrase.substr(3, 4)}`;
-    search(species, searchPhraseShortcut, results, maxResults, hybridRun);
+    search(
+      species,
+      searchPhraseShortcut,
+      results,
+      maxResults,
+      hybridRun,
+      commonNamesIndex
+    );
   }
 }
 

@@ -11,6 +11,7 @@ import appModel, { SeedMix } from 'common/models/app';
 import Sample from 'models/sample';
 import useHeaderScroll from 'helpers/useHeaderScroll';
 import InfoButtonPopover from 'Components/InfoButton';
+import LocationCard from 'Survey/common/Components/LocationCard';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
 import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
@@ -22,7 +23,6 @@ import {
   yearSownAttr,
 } from 'Survey/common/config';
 import { seededAttr, seedmixGroupAttr } from '../config';
-import LocationCard from './LocationCard';
 
 const { positiveThreshold } = config;
 

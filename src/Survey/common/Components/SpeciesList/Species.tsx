@@ -20,11 +20,14 @@ import {
   useIonActionSheet,
   isPlatform,
 } from '@ionic/react';
-import Doughnut from 'common/Components/Doughnut';
 import config from 'common/config';
 import Occurrence from 'models/occurrence';
 import IncrementalButton from 'Survey/common/Components/IncrementalButton';
-import { occurrenceAbundanceAttr } from 'Survey/common/config';
+import SpeciesConfidence from 'Survey/common/Components/SpeciesConfidence';
+import {
+  MachineInvolvement,
+  occurrenceAbundanceAttr,
+} from 'Survey/common/config';
 
 const { positiveThreshold, possibleThreshold } = config;
 
@@ -244,7 +247,12 @@ const Species = ({
           </div>
 
           {useDoughnut && !showReidentify && (
-            <Doughnut probability={probability} />
+            <SpeciesConfidence
+              probability={probability}
+              isHumanSelected={
+                species?.machineInvolvement === MachineInvolvement.HUMAN
+              }
+            />
           )}
 
           {showReidentify && (
