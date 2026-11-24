@@ -2,6 +2,7 @@ import { Badge, Main, locationToGrid, type Location } from '@flumens';
 import { hasCoordinates } from 'common/helpers/location';
 import Occurrence from 'common/models/occurrence';
 import Sample from 'common/models/sample';
+import { occurrenceAbundanceAttr } from 'Survey/common/config';
 import { NewnessMap } from '../useNewnessCheck';
 import HabitatCountBadge from './HabitatCountBadge';
 import HostPlantBadge from './HostPlantBadge';
@@ -36,15 +37,19 @@ const ReportMain = ({ sample, newnessMap }: Props) => {
   const uniqueSpeciesObjCount: Record<string, number> = {};
 
   const occurrences = sample.samples.flatMap(trap => trap.occurrences);
+  let totalIndividuals = 0;
+
   occurrences.forEach(occ => {
+    const abundance = occ.data[occurrenceAbundanceAttr.id] || 1;
+    totalIndividuals += abundance;
+
     const { taxon } = occ.data;
     if (!taxon) return;
 
     const { scientificName } = taxon;
     uniqueSpeciesObj[scientificName] = occ;
-    if (!uniqueSpeciesObjCount[scientificName])
-      uniqueSpeciesObjCount[scientificName] = 0;
-    uniqueSpeciesObjCount[scientificName] += 1;
+    uniqueSpeciesObjCount[scientificName] =
+      (uniqueSpeciesObjCount[scientificName] || 0) + abundance;
   });
 
   // compute grid square letters once for all species
@@ -105,7 +110,7 @@ const ReportMain = ({ sample, newnessMap }: Props) => {
       <div className="list">
         <div className="flex items-center justify-between rounded-md bg-white px-4 py-2">
           <span>Number of individuals</span>
-          <Badge className="text-lg">{`${occurrences.length}`}</Badge>
+          <Badge className="text-lg">{`${totalIndividuals}`}</Badge>
         </div>
 
         <div className="flex items-center justify-between rounded-md bg-white px-4 py-2">
