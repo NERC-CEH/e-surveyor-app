@@ -181,7 +181,7 @@ const HomeController = () => {
       return;
     }
     sample.metadata.saved = true;
-    sample.save();
+    await sample.save();
 
     appModel.data['draftId:habitat-free'] = '';
     navToReport();

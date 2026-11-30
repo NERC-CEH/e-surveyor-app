@@ -1,3 +1,5 @@
+import TaxaStore from '@flumens/models/dist/Stores/Indicia/Taxa';
+import TaxonListsStore from '@flumens/models/dist/Stores/Indicia/TaxonLists';
 import SQLiteDatabase from '@flumens/models/dist/Stores/SQLiteDatabase';
 import Store from '@flumens/models/dist/Stores/SQLiteStore';
 import { isPlatform } from '@ionic/react';
@@ -13,6 +15,7 @@ export const mainStore = new Store({ name: 'main', db });
 export const samplesStore = new Store({ name: 'samples', db });
 export const locationsStore = new Store({ name: 'locations', db });
 
-if (web) {
-  Object.assign(window, { mainStore, samplesStore, locationsStore, db });
-}
+const taxonListsStore = new TaxonListsStore({ db });
+export const taxaStore = new TaxaStore({ db, taxonListsStore });
+
+if (web) Object.assign(window, { db });

@@ -5,42 +5,33 @@ import {
   useState,
   forwardRef,
 } from 'react';
+import { useToast } from '@flumens';
 import {
   IonSearchbar,
   useIonViewDidEnter,
   type SearchbarCustomEvent,
 } from '@ionic/react';
+import type { Checklist } from 'helpers/preloadTaxa';
 import Suggestions from './components/Suggestions';
 import './styles.scss';
-import SpeciesSearchEngine, { type SpeciesList } from './utils/searchEngine';
-import type { Species } from './utils/searchHelpers';
+import searchTaxa, { type Species } from './utils/searchEngine';
 
-export type { Species, SpeciesList };
+export type { Species };
 
 const MIN_SEARCH_LENGTH = 2;
-
-const annotateRecordedTaxa = (
-  searchResults: Species[],
-  recordedTaxa: number[]
-) => {
-  const recordedTaxaWrap = (result: Species) =>
-    recordedTaxa.includes(result.preferredId || result.warehouseId)
-      ? { ...result, ...{ isRecorded: true } }
-      : result;
-
-  return searchResults.map(recordedTaxaWrap);
-};
 
 type Props = {
   onSpeciesSelected: (species: Species, edit: boolean) => void;
   recordedTaxa?: number[];
-  species?: SpeciesList;
+  list?: Checklist;
 };
 
 const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
-  { recordedTaxa, onSpeciesSelected, species },
+  { recordedTaxa = [], onSpeciesSelected, list = 'plants' },
   ref
 ) => {
+  const toast = useToast();
+  const request = useRef(0);
   const input = useRef<HTMLIonSearchbarElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
 
@@ -48,34 +39,38 @@ const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
   const [searchResults, setSearchResults] = useState<Species[] | null>(null);
 
   const onInputKeystroke = async (event: SearchbarCustomEvent) => {
-    let newSearchPhrase = event.detail.value;
+    const current = ++request.current;
+    const newSearchPhrase = (event.detail.value || '').toLowerCase();
 
-    const isValidSearch =
-      typeof newSearchPhrase === 'string' &&
-      newSearchPhrase.length >= MIN_SEARCH_LENGTH;
-    if (!isValidSearch) {
+    if (newSearchPhrase.length < MIN_SEARCH_LENGTH) {
       setSearchPhrase('');
       setSearchResults(null);
       return;
     }
 
-    newSearchPhrase = (newSearchPhrase || '').toLowerCase();
+    try {
+      const results = await searchTaxa(newSearchPhrase, list);
 
-    // search
-    const newSearchResults = await SpeciesSearchEngine.search(newSearchPhrase, {
-      species,
-    });
+      if (current !== request.current) return;
 
-    const annotatedSearchResults = annotateRecordedTaxa(
-      newSearchResults,
-      recordedTaxa || []
-    );
+      const annotatedResults = results.map(result =>
+        recordedTaxa.includes(result.preferredId || result.warehouseId)
+          ? { ...result, isRecorded: true }
+          : result
+      );
 
-    setSearchPhrase(newSearchPhrase);
-    setSearchResults(annotatedSearchResults);
+      setSearchPhrase(newSearchPhrase);
+      setSearchResults(annotatedResults);
+    } catch {
+      if (current !== request.current) return;
+
+      setSearchResults(null);
+      toast.error('Unable to search this species list. Please try again.');
+    }
   };
 
   const onInputClear = () => {
+    request.current += 1;
     setSearchPhrase('');
     setSearchResults(null);
   };

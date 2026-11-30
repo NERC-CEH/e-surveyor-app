@@ -28,6 +28,7 @@ test('sets up a habitat site and preserves its draft without confirming an uploa
   await homePage.locator('label').filter({ hasText: 'Drop a pin' }).click();
   await homePage.getByRole('button', { name: 'Next', exact: true }).click();
   const details = homePage.locator('#location-details');
+  await expect(details).toHaveCSS('--spacing-field-inset', '17px');
   await details.getByPlaceholder('Length', { exact: true }).fill('100');
   await details.getByPlaceholder('Width', { exact: true }).fill('20');
   await details
@@ -41,8 +42,8 @@ test('sets up a habitat site and preserves its draft without confirming an uploa
   await waitForStoredData(homePage, 'locationsStore', locationId, {
     data: {
       name: 'North meadow',
-      'locAttr:439': '100',
-      'locAttr:440': '20',
+      'locAttr:439': 100,
+      'locAttr:440': 20,
       'locAttr:442': ['24811'],
     },
   });

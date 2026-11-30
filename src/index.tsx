@@ -9,7 +9,6 @@ import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { sentryOptions } from '@flumens';
 import { addNamespace as ionic } from '@flumens/ionic/locales';
 import { addNamespace as tailwind } from '@flumens/tailwind/locales';
-import { loadingController } from '@ionic/core';
 import { setupIonicReact, isPlatform } from '@ionic/react';
 import { init } from '@sentry/browser';
 import config from 'common/config';
@@ -19,6 +18,7 @@ import samples from 'models/collections/samples';
 import migrate from 'models/migrate';
 import { db } from 'models/store';
 import userModel from 'models/user';
+import preloadTaxa from 'helpers/preloadTaxa';
 import App from './App';
 
 i18n.use(initReactI18next).init({
@@ -34,7 +34,6 @@ mobxConfig({ enforceActions: 'never' });
 
 (async function () {
   if (isPlatform('hybrid') && !localStorage.getItem('sqliteMigrated')) {
-    (await loadingController.create({ message: 'Upgrading...' })).present();
     await migrate();
     localStorage.setItem('sqliteMigrated', 'true');
     window.location.reload();
@@ -46,6 +45,7 @@ mobxConfig({ enforceActions: 'never' });
   await appModel.fetch();
   await samples.fetch();
   await locations.fetch();
+  preloadTaxa();
 
   appModel.data.sendAnalytics &&
     init({

@@ -2,11 +2,7 @@ import { useContext } from 'react';
 import { observer } from 'mobx-react';
 import { Header, Main, Page, useSample, useToast } from '@flumens';
 import { NavContext } from '@ionic/react';
-import TaxonSearch, {
-  type Species,
-  type SpeciesList,
-} from 'common/Components/TaxonSearch';
-import mothSpecies from 'common/data/moths/index.json';
+import TaxonSearch, { type Species } from 'common/Components/TaxonSearch';
 import Occurrence from 'models/occurrence';
 import Sample from 'models/sample';
 import { MachineInvolvement } from 'Survey/common/config';
@@ -47,10 +43,7 @@ const MothTaxonSearch = () => {
     <Page id="moth-taxon-search" className="theme-ecosystem">
       <Header title="Species" />
       <Main>
-        <TaxonSearch
-          species={mothSpecies as SpeciesList}
-          onSpeciesSelected={onSpeciesSelected}
-        />
+        <TaxonSearch list="moths" onSpeciesSelected={onSpeciesSelected} />
       </Main>
     </Page>
   );

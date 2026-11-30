@@ -1,5 +1,5 @@
 import InfoBackgroundMessage from 'common/Components/InfoBackgroundMessage';
-import type { Species as SpeciesType } from '../../utils/searchHelpers';
+import type { Species as SpeciesType } from '../../utils/searchEngine';
 import Species from './components/Species';
 
 /**
@@ -24,9 +24,7 @@ function deDuplicateSuggestions(suggestions: SpeciesType[]) {
     const noCommonNames = !nameNormalized || !previousNameNormalized;
     const isUnique = noCommonNames || nameNormalized !== previousNameNormalized;
 
-    if (!isUnique) {
-      return;
-    }
+    if (!isUnique) return;
 
     results.push(taxon);
     previous = taxon;
@@ -45,11 +43,7 @@ const getSearchInfo = () => (
     <br />
     <i>lop ach</i>
     <br />
-    <i>lopac</i>
-    <br />
-    <i>lop .ne</i>
-    <br />
-    <i>. achine</i>
+    <i>loach</i>
   </InfoBackgroundMessage>
 );
 
@@ -82,7 +76,7 @@ const Suggestions = ({
     const deDuped = deDuplicateSuggestions(searchResults);
 
     const speciesWrap = (species: SpeciesType) => {
-      const key = `${species.warehouseId}-${species.foundInName}-${species.isFavourite}`;
+      const key = `${species.warehouseId}-${species.foundInName}-${species[species.foundInName]}`;
 
       return (
         <Species

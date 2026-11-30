@@ -113,12 +113,12 @@ const IntroModal = ({ sample }: Props) => {
             <RecordingTip title="Counting moths">
               <div className="space-y-3 pb-4">
                 <p className="m-0">
-                  Not sure if they’re the same species? Take 1 photo of each
-                  moth individually. Each photo is counted as 1 moth.
+                  <b>Not sure if they’re the same species?</b> Take 1 photo of
+                  each moth individually. Each photo is counted as 1 moth.
                 </p>
                 <p className="m-0">
-                  Sure they’re the same species? Take 1 photo, then tap the
-                  number to add a count.
+                  <b>Sure they’re the same species?</b> Take 1 photo, then tap
+                  the number to add a count.
                 </p>
               </div>
             </RecordingTip>

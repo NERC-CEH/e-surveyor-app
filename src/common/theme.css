@@ -5,6 +5,7 @@
 /* @import '@ionic/core/css/normalize.css'; not adding because messes up tailwind buttons */
 
 @import 'tailwindcss';
+@import '@flumens/tailwind/theme.css';
 @import '@ionic/core/css/typography.css' layer(components);
 
 @source "../../node_modules/@flumens/tailwind";
@@ -72,7 +73,7 @@
   --color-primary-950: oklch(9.6644% 0.02005 99.316);
 
   /* For secondary actions and module theming */
-  --color-secondary: var(--color-neutral);
+  --color-secondary: var(--color-neutral-500);
   --color-secondary-50: var(--color-neutral-50);
   --color-secondary-100: var(--color-neutral-100);
   --color-secondary-200: var(--color-neutral-200);

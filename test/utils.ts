@@ -1,3 +1,4 @@
+import type SQLiteDatabase from '@flumens/models/dist/Stores/SQLiteDatabase';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export async function openSurvey(
@@ -52,14 +53,17 @@ export async function waitForStoredData(
     .poll(async () =>
       page.evaluate(
         async args => {
-          const stores = window as typeof window &
-            Record<
-              typeof args.store,
-              {
-                find: (id: string) => Promise<{ data: unknown } | undefined>;
-              }
-            >;
-          return (await stores[args.store].find(args.cid))?.data;
+          const { db } = window as typeof window & { db: SQLiteDatabase };
+          const table = {
+            mainStore: 'main',
+            samplesStore: 'samples',
+            locationsStore: 'locations',
+          }[args.store];
+          const [row] = await db.query<{ data: string }>({
+            sql: `SELECT data FROM ${table} WHERE cid = ?`,
+            params: [args.cid],
+          });
+          return row && JSON.parse(row.data);
         },
         { store, cid }
       )
