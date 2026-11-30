@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { observer } from 'mobx-react';
 import {
   bookOutline,
@@ -9,7 +10,7 @@ import { useHistory } from 'react-router';
 import { Button, Main } from '@flumens';
 import { IonIcon } from '@ionic/react';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
-import Sample from 'models/sample';
+import type Sample from 'models/sample';
 import InfoBackgroundMessage from 'Components/InfoBackgroundMessage';
 import LocationCard from 'Survey/common/Components/LocationCard';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
@@ -21,9 +22,10 @@ type Props = {
   sample: Sample;
   onAddTrap: () => void;
   onTrapDelete: (trap: Sample) => void;
+  repeatVisit?: ReactNode;
 };
 
-const HomeMain = ({ sample, onAddTrap, onTrapDelete }: Props) => {
+const HomeMain = ({ sample, onAddTrap, onTrapDelete, repeatVisit }: Props) => {
   const history = useHistory();
   const mainProps = useHeaderScroll();
   const { isDisabled } = sample;
@@ -68,12 +70,14 @@ const HomeMain = ({ sample, onAddTrap, onTrapDelete }: Props) => {
           />
         </div>
 
-        {!isDisabled && (
+        {repeatVisit}
+
+        {!repeatVisit && !isDisabled && (
           <Button
             color="secondary"
             prefix={<IonIcon icon={addOutline} className="size-6" />}
             onPress={onAddTrap}
-            className="bg-secondary-600 mx-auto my-5"
+            className="bg-secondary-600 mx-auto mt-5"
           >
             Add trap
           </Button>
@@ -96,7 +100,7 @@ const HomeMain = ({ sample, onAddTrap, onTrapDelete }: Props) => {
           </div>
         )}
 
-        {!sample.samples.length && (
+        {!repeatVisit && !sample.samples.length && (
           <InfoBackgroundMessage>
             Your trap list is empty. Tap Add trap to start recording moths.
           </InfoBackgroundMessage>

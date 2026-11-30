@@ -99,15 +99,19 @@ const survey: Survey = {
     attrs: trapAttrs,
     occ: occurrenceConfig,
 
-    create() {
+    create({ location } = {}) {
       const trap = new Sample({
         data: {
           surveyId: survey.id,
           enteredSrefSystem: 4326,
+          location: location ? { ...location } : location,
         },
       });
 
-      trap.startGPS(loc => updateModelLocation(trap, loc));
+      // Repeated traps keep the previous location, even if it was unset.
+      if (location === undefined) {
+        trap.startGPS(loc => updateModelLocation(trap, loc));
+      }
 
       return trap;
     },

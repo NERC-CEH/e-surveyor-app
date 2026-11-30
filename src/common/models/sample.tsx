@@ -49,6 +49,7 @@ type Metadata = SampleMetadata & {
    * If the sample was saved and ready for upload.
    */
   saved?: boolean;
+  repeatVisitChosen?: boolean;
   /**
    * If the sample has basic top-level details entered.
    * Doesn't mean the details aren't changed and are valid though.

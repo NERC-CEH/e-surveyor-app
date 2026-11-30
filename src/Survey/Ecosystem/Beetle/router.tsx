@@ -1,6 +1,7 @@
 import { Route } from 'react-router-dom';
 import { AttrPage, useSample, withSample } from '@flumens';
 import Sample from 'models/sample';
+import Locations from 'Components/Locations';
 import ModelLocationMap from 'Survey/common/Components/ModelLocationMap';
 import StartNewSurvey from 'Survey/common/Components/StartNewSurvey';
 import EditSpecies from './EditSpecies';
@@ -27,9 +28,9 @@ const routes = [
   [baseURL, StartNewSurvey.with(survey)],
   [`${baseURL}/:smpId`, Home],
   [`${baseURL}/:smpId/:attr`, withSample(AttrPageFromRoute)],
+  [`${baseURL}/:smpId/location`, Locations],
   [`${baseURL}/:smpId/traps`, Traps],
   [`${baseURL}/:smpId/traps/date`, withSample(AttrPageFromRoute)],
-  [`${baseURL}/:smpId/traps/map`, ModelLocationMap.SampleFromRoute],
   [
     `${baseURL}/:smpId/traps/${fieldNonCropHabitatsAttr.id}`,
     FieldNonCropHabitatsPage,

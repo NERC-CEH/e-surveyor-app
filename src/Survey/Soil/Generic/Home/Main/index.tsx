@@ -84,7 +84,7 @@ const MainSoilHome = ({ sample, onSampleDelete, onSampleAdd }: Props) => {
         </div>
       </div>
 
-      <div className="mt-8 mb-4 flex items-center justify-center gap-8">
+      <div className="mt-8 flex items-center justify-center gap-8">
         <Button
           onPress={onSampleAdd}
           color="secondary"

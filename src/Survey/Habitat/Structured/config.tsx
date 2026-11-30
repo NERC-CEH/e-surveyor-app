@@ -147,6 +147,7 @@ export const transectLengthAttr = {
 } as const satisfies NumberInputConf;
 
 export const PLACEMENT_RANDOM_VALUE = '24835';
+export const PLACEMENT_EXISTING_VALUE = '24837';
 export const quadratPlacementAttr = {
   id: 'smpAttr:2097',
   type: 'choiceInput',
@@ -156,7 +157,10 @@ export const quadratPlacementAttr = {
   choices: [
     { title: 'Randomly', dataName: PLACEMENT_RANDOM_VALUE },
     { title: 'Evenly spaced', dataName: '24836' },
-    { title: 'Existing permanent quadrats', dataName: '24837' },
+    {
+      title: 'Existing permanent quadrats',
+      dataName: PLACEMENT_EXISTING_VALUE,
+    },
   ],
 } as const satisfies ChoiceInputConf;
 
@@ -243,8 +247,13 @@ const survey = {
       },
     },
 
-    create() {
-      return new Sample({ data: { surveyId: SURVEY_ID } });
+    create({ location }: Pick<Sample['data'], 'location'> = {}) {
+      return new Sample({
+        data: {
+          surveyId: SURVEY_ID,
+          location: location ? { ...location } : location,
+        },
+      });
     },
 
     verify: (data: Record<string, unknown>, sample: Sample) =>

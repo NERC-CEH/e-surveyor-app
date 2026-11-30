@@ -20,6 +20,7 @@ import { IonIcon, NavContext } from '@ionic/react';
 import CircleIcon from 'common/Components/CircleIcon';
 import InfoBackgroundMessage from 'common/Components/InfoBackgroundMessage';
 import { useDisableSwipeBack } from 'common/helpers/hooks';
+import { hasCoordinates } from 'common/helpers/location';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import Occurrence from 'models/occurrence';
 import Sample from 'models/sample';
@@ -65,7 +66,7 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
         onLongPress={navigateToSearch}
         onPress={photoSelect}
         prefix={<IonIcon icon={addCircleOutline} className="size-6" />}
-        className="bg-secondary-600 mx-auto my-5"
+        className="bg-secondary-600 mx-auto mt-5"
       >
         Species
       </Button>
@@ -116,9 +117,10 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
             model={subSample}
             allowToCrop
             onChange={() => {
-              // trigger GPS on the first photo added to the quadrat
+              // Keep locations already set manually or copied from the last visit.
               const isFirstPhoto = subSample.media.length === 1;
-              if (!isFirstPhoto) return;
+              if (!isFirstPhoto || hasCoordinates(subSample.data.location))
+                return;
               subSample.startGPS(loc => updateModelLocation(subSample, loc));
             }}
           />

@@ -1,21 +1,33 @@
 import { createElement } from 'react';
+import { observable } from 'mobx';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Header, useSample, useToast } from '@flumens';
 import { NavContext } from '@ionic/react';
 import appModel from 'models/app';
+import samples from 'models/collections/samples';
 import { useValidateCheck } from 'models/sample';
 import { useUserStatusCheck } from 'models/user';
 import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
 import Controller from '.';
+import Main from './Main';
 
-jest.mock('./Main', () => () => null);
+jest.mock('./Main', () => jest.fn(() => null));
 jest.mock('../config', () => ({ name: 'moth' }));
 jest.mock('models/app', () => ({ data: {} }));
+jest.mock('models/collections/samples', () =>
+  Object.assign([], {
+    byDate: (a, b) => new Date(b.data.date) - new Date(a.data.date),
+  })
+);
 jest.mock('models/sample', () => ({ useValidateCheck: jest.fn() }));
 jest.mock('models/user', () => ({ useUserStatusCheck: jest.fn() }));
 jest.mock('common/helpers/useHeaderScroll', () => () => ({}));
 jest.mock('Survey/common/Components/TrainingModeBanner', () => () => null);
 jest.mock('Survey/common/Components/HeaderButton', () => () => null);
+jest.mock(
+  'Survey/common/Components/RepeatSurveyCard/LastVisitModal',
+  () => () => null
+);
 jest.mock('Survey/common/useUploadSurveyConfirmation', () => jest.fn());
 jest.mock('react-router', () => ({
   useRouteMatch: () => ({ url: '/moth/sample' }),
@@ -35,7 +47,7 @@ const checkUserStatus = jest.fn();
 const confirmUpload = jest.fn();
 let sample;
 
-const renderFinishButton = () => {
+const renderHome = () => {
   renderToStaticMarkup(
     createElement(
       NavContext.Provider,
@@ -43,33 +55,38 @@ const renderFinishButton = () => {
       createElement(Controller)
     )
   );
+};
+
+const renderFinishButton = () => {
+  renderHome();
   return Header.mock.calls.at(-1)[0].rightSlot;
 };
 
-describe('moth Finish uploads before the report', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    sample = {
-      data: {},
-      metadata: {},
-      isUploaded: false,
-      isSynchronising: false,
-      validateRemote: () => null,
-      cleanUp: jest.fn(),
-      save: jest.fn().mockResolvedValue(),
-      syncRemote: jest.fn().mockResolvedValue(true),
-    };
-    appModel.data['draftId:moth'] = 'sample';
-    checkSampleStatus.mockReturnValue(true);
-    checkUserStatus.mockResolvedValue(true);
-    confirmUpload.mockResolvedValue(true);
-    useSample.mockReturnValue({ sample });
-    useToast.mockReturnValue({ error: errorToast });
-    useValidateCheck.mockReturnValue(checkSampleStatus);
-    useUserStatusCheck.mockReturnValue(checkUserStatus);
-    useUploadSurveyConfirmation.mockReturnValue(confirmUpload);
-  });
+beforeEach(() => {
+  jest.clearAllMocks();
+  samples.length = 0;
+  sample = {
+    data: {},
+    metadata: {},
+    isUploaded: false,
+    isSynchronising: false,
+    validateRemote: () => null,
+    cleanUp: jest.fn(),
+    save: jest.fn().mockResolvedValue(),
+    syncRemote: jest.fn().mockResolvedValue(true),
+  };
+  appModel.data['draftId:moth'] = 'sample';
+  checkSampleStatus.mockReturnValue(true);
+  checkUserStatus.mockResolvedValue(true);
+  confirmUpload.mockResolvedValue(true);
+  useSample.mockReturnValue({ sample });
+  useToast.mockReturnValue({ error: errorToast });
+  useValidateCheck.mockReturnValue(checkSampleStatus);
+  useUserStatusCheck.mockReturnValue(checkUserStatus);
+  useUploadSurveyConfirmation.mockReturnValue(confirmUpload);
+});
 
+describe('moth Finish uploads before the report', () => {
   it('waits for the confirmed upload before opening the report', async () => {
     // Given
     let completeUpload;
@@ -200,5 +217,106 @@ describe('moth Finish uploads before the report', () => {
 
     // Then
     expect(button).toBeNull();
+  });
+});
+
+const renderRepeatCard = () => {
+  renderHome();
+  return Main.mock.calls.at(-1)[0].repeatVisit?.props;
+};
+
+describe('moth repeat visits', () => {
+  let lastVisit;
+  const location = { latitude: 51.5, longitude: -0.1 };
+  const createTrap = jest.fn(({ location: previousLocation }) => ({
+    data: { location: previousLocation },
+  }));
+
+  beforeEach(() => {
+    sample.cid = 'current';
+    sample.data = { surveyId: 763, locationId: 'site' };
+    sample.samples = observable.array([], { deep: false });
+    sample.getSurvey = () => ({ smp: { create: createTrap } });
+    lastVisit = {
+      cid: 'last-visit',
+      data: { ...sample.data, date: '2026-05-02' },
+      metadata: { saved: true },
+      samples: [{ data: { location } }, { data: {} }],
+    };
+    samples.push(lastVisit);
+  });
+
+  it('uses the most recent finished visit at the selected site', () => {
+    // Given
+    samples.push(
+      { ...lastVisit, data: { ...lastVisit.data, date: '2026-05-01' } },
+      {
+        ...lastVisit,
+        data: {
+          ...lastVisit.data,
+          date: '2026-05-03',
+          locationId: 'other-site',
+        },
+      },
+      {
+        ...lastVisit,
+        data: { ...lastVisit.data, date: '2026-05-03', surveyId: 999 },
+      },
+      {
+        ...lastVisit,
+        data: { ...lastVisit.data, date: '2026-05-03' },
+        metadata: {},
+      }
+    );
+
+    // When
+    const card = renderRepeatCard();
+
+    // Then
+    expect(card.lastVisit).toBe(lastVisit);
+  });
+
+  it('saves the dismissal without changing traps or the previous visit', () => {
+    // Given
+    const card = renderRepeatCard();
+
+    // When
+    card.onNew();
+
+    // Then
+    expect(sample.metadata.repeatVisitChosen).toBe(true);
+    expect(sample.samples).toHaveLength(0);
+    expect(sample.save).toHaveBeenCalledTimes(1);
+    expect(lastVisit.metadata).toEqual({ saved: true });
+    expect(renderRepeatCard()).toBeUndefined();
+  });
+
+  it('creates one fresh trap per previous trap, copying only the locations', () => {
+    // Given
+    const card = renderRepeatCard();
+
+    // When
+    card.onRepeat();
+
+    // Then
+    expect(createTrap.mock.calls).toEqual([
+      [{ surveySample: sample, location }],
+      [{ surveySample: sample, location: null }],
+    ]);
+    expect(sample.samples).toHaveLength(2);
+    expect(sample.metadata.repeatVisitChosen).toBe(true);
+    expect(sample.save).toHaveBeenCalledTimes(1);
+    expect(renderRepeatCard()).toBeUndefined();
+  });
+
+  it('does not offer to repeat over existing traps', () => {
+    // Given
+    sample.samples.push({ data: {} });
+
+    // When
+    const card = renderRepeatCard();
+
+    // Then
+    expect(card).toBeUndefined();
   });
 });

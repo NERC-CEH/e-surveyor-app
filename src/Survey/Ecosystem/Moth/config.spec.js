@@ -120,6 +120,21 @@ describe('moth trap location', () => {
     expect(error).toBeDefined();
   });
 
+  it('copies a repeated location without starting GPS', () => {
+    // Given
+    const location = { latitude: 51.5, longitude: -0.1 };
+
+    // When
+    const trap = survey.smp.create({ location });
+    const unlocatedTrap = survey.smp.create({ location: null });
+
+    // Then
+    expect(trap.data.location).toEqual(location);
+    expect(trap.data.location).not.toBe(location);
+    expect(unlocatedTrap.data.location).toBeNull();
+    expect(GPS.start).not.toHaveBeenCalled();
+  });
+
   it('attempts GPS but permits submission when it fails', async () => {
     // Given
     const sample = survey.create();

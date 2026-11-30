@@ -85,7 +85,7 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
               onPress={onAddNewSpecies}
               color="secondary"
               prefix={<IonIcon icon={cameraOutline} className="size-6" />}
-              className="mx-auto my-10 bg-secondary-600"
+              className="mx-auto mt-10 bg-secondary-600"
             >
               Add species
             </Button>

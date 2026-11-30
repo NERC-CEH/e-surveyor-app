@@ -5,7 +5,12 @@ import { Page, Header, useAlert, TailwindContext, useSample } from '@flumens';
 import { NavContext } from '@ionic/react';
 import Sample from 'models/sample';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
-import { locationSchema } from 'Survey/common/config';
+import RepeatSurveyCard, {
+  canChooseRepeatVisit,
+  copyVisitLocations,
+  getLastVisit,
+} from 'Survey/common/Components/RepeatSurveyCard';
+import { beetleSiteSchema } from '../config';
 import Main from './Main';
 
 const Controller = () => {
@@ -17,32 +22,56 @@ const Controller = () => {
 
   const alert = useAlert();
 
+  const { isDisabled } = sample;
+  const isInvalid = !beetleSiteSchema.safeParse(sample.data).success;
+
+  const lastVisit = getLastVisit(sample);
+
+  const onNewVisit = () => {
+    if (!canChooseRepeatVisit(sample)) return;
+
+    sample.metadata.repeatVisitChosen = true;
+    sample.save();
+  };
+
+  const onRepeatVisit = () => {
+    if (!lastVisit || !canChooseRepeatVisit(sample)) return;
+
+    copyVisitLocations(sample, lastVisit);
+    sample.metadata.repeatVisitChosen = true;
+    sample.save();
+  };
+
+  const repeatVisit = lastVisit && (
+    <RepeatSurveyCard
+      lastVisit={lastVisit}
+      onNew={onNewVisit}
+      onRepeat={onRepeatVisit}
+    />
+  );
+
   const onDone = () => {
-    const invalids = locationSchema.safeParse(sample.data.location).error;
-    if (invalids) {
+    if (isInvalid) {
       alert({
         header: 'Missing',
-        message:
-          'Please fill in all the details in this page before navigating next.',
+        message: 'Please select a site before continuing.',
         buttons: [{ text: 'Got it', role: 'cancel' }],
       });
 
       return;
     }
+
     sample.metadata.completedDetails = true;
     sample.save();
 
     navigate(`${match.url}/traps`);
   };
 
-  const isInvalid = !!locationSchema.safeParse(sample.data.location).error;
-  const doneButton = (
+  const doneButton = !repeatVisit && (
     <HeaderButton onClick={onDone} isInvalid={isInvalid}>
       Next
     </HeaderButton>
   );
-
-  const { isDisabled } = sample;
 
   const origContext = useContext(TailwindContext);
   const tailwindContext = useMemo(
@@ -54,7 +83,7 @@ const Controller = () => {
     <Page id="beetle-details" className="theme-ecosystem">
       <Header title="Survey details" rightSlot={doneButton} />
       <TailwindContext.Provider value={tailwindContext}>
-        <Main sample={sample} />
+        <Main sample={sample} repeatVisit={repeatVisit} />
       </TailwindContext.Provider>
     </Page>
   );

@@ -308,6 +308,7 @@ type SampleCreateOptions = {
   taxon?: Taxon;
   surveySample?: Sample;
   photo?: Media;
+  location?: Sample['data']['location'];
   /**
    * For soil survey subsamples
    */

@@ -106,7 +106,7 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
           prefix={<IonIcon src={cameraOutline} className="size-5" />}
           onPress={onAddSpecies}
           onLongPress={() => navigate(`${url}/taxon`)}
-          className="bg-secondary-600 mx-auto mt-10 mb-5"
+          className="bg-secondary-600 mx-auto mt-10"
         >
           Add species
         </Button>

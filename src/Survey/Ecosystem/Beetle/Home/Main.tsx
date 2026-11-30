@@ -1,23 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { observer } from 'mobx-react';
-import {
-  bookOutline,
-  locationOutline,
-  openOutline,
-  playCircleOutline,
-} from 'ionicons/icons';
-import { useRouteMatch } from 'react-router-dom';
-import {
-  Block,
-  Button,
-  Main,
-  MenuAttrItem,
-  MenuAttrItemFromModel,
-} from '@flumens';
+import { bookOutline, openOutline, playCircleOutline } from 'ionicons/icons';
+import { Block, Button, Main, MenuAttrItemFromModel } from '@flumens';
 import { IonIcon } from '@ionic/react';
 import beetleIcon from 'common/images/beetle.svg';
 import Sample from 'models/sample';
-import GridRefValue from 'Survey/common/Components/GridRefValue';
+import LocationCard from 'Survey/common/Components/LocationCard';
 import BeetleGuide from '../common/BeetleGuide';
 import {
   fieldNameAttr,
@@ -44,18 +32,13 @@ import {
 
 type Props = {
   sample: Sample;
+  repeatVisit?: ReactNode;
 };
 
-const MainComponent = ({ sample }: Props) => {
+const MainComponent = ({ sample, repeatVisit }: Props) => {
   const [showGuide, setShowGuide] = useState(false);
 
-  const match = useRouteMatch();
-
-  const isDisabled = sample.isUploaded;
-
-  const prettyGridRef = sample.data.location && (
-    <GridRefValue sample={sample} />
-  );
+  const { isDisabled } = sample;
 
   const recordAttrs = {
     record: sample.data,
@@ -93,19 +76,18 @@ const MainComponent = ({ sample }: Props) => {
 
         <div className="m-2.5 list">
           <div className="rounded-list">
+            <div className="list-divider p-2">Site</div>
+            <LocationCard
+              locationId={sample.data.locationId}
+              isDisabled={isDisabled}
+            />
+          </div>
+
+          {repeatVisit}
+
+          <div className="rounded-list">
             <div className="list-divider">Details</div>
             <MenuAttrItemFromModel attr="date" model={sample} lines="full" />
-            <MenuAttrItem
-              routerLink={`${match.url}/map`}
-              value={prettyGridRef}
-              icon={locationOutline}
-              label="Location"
-              skipValueTranslation
-              disabled={isDisabled}
-              required
-              lines="full"
-            />
-
             <Block block={farmNameAttr} {...recordAttrs} />
             <Block block={SBIAttr} {...recordAttrs} />
             <Block block={trapDaysAttr} {...recordAttrs} />

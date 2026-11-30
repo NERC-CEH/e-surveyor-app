@@ -214,7 +214,7 @@ const LandingPage = () => {
               <Card
                 image={ecosystem}
                 title="Ecosystem Function"
-                description="Habitats, Moths, Carabids and Day-time pollinators"
+                description="Moths, ground beetles and day-time pollinators"
                 link={ecosystemURL}
                 theme="ecosystem"
               />

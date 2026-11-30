@@ -14,6 +14,11 @@ import appModel from 'models/app';
 import Sample, { useValidateCheck } from 'models/sample';
 import { useUserStatusCheck } from 'models/user';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
+import RepeatSurveyCard, {
+  canChooseRepeatVisit,
+  copyVisitLocations,
+  getLastVisit,
+} from 'Survey/common/Components/RepeatSurveyCard';
 import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
 import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
 import config from '../config';
@@ -67,6 +72,23 @@ const HomeController = () => {
     }
   };
 
+  const lastVisit = getLastVisit(sample);
+
+  const onNewVisit = () => {
+    if (!canChooseRepeatVisit(sample)) return;
+
+    sample.metadata.repeatVisitChosen = true;
+    sample.save();
+  };
+
+  const onRepeatVisit = () => {
+    if (!lastVisit || !canChooseRepeatVisit(sample)) return;
+
+    copyVisitLocations(sample, lastVisit);
+    sample.metadata.repeatVisitChosen = true;
+    sample.save();
+  };
+
   const onAddTrap = async () => {
     if (sample.isDisabled) return;
 
@@ -97,6 +119,14 @@ const HomeController = () => {
     </HeaderButton>
   );
 
+  const repeatVisit = lastVisit && (
+    <RepeatSurveyCard
+      lastVisit={lastVisit}
+      onNew={onNewVisit}
+      onRepeat={onRepeatVisit}
+    />
+  );
+
   return (
     <Page id="survey-moth-home" className="theme-ecosystem">
       <Header
@@ -105,7 +135,12 @@ const HomeController = () => {
         rightSlot={finishButton}
         subheader={!!sample.data.training && <TrainingModeBanner />}
       />
-      <Main sample={sample} onAddTrap={onAddTrap} onTrapDelete={onTrapDelete} />
+      <Main
+        sample={sample}
+        onAddTrap={onAddTrap}
+        onTrapDelete={onTrapDelete}
+        repeatVisit={repeatVisit}
+      />
     </Page>
   );
 };

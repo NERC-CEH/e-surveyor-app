@@ -428,6 +428,12 @@ export const occurrenceCommentAttr = {
   prefix: <IonIcon src={clipboardOutline} className="size-6" />,
 } as const satisfies TextInputConf;
 
+export const beetleSiteSchema = z.object({
+  locationId: z
+    .string({ error: 'Site is missing.' })
+    .min(1, 'Site is missing.'),
+});
+
 const survey: Survey = {
   id: 727,
   name: 'beetle',
@@ -437,7 +443,6 @@ const survey: Survey = {
 
   attrs: {
     date: dateAttr,
-    // location: locationAttr,
     // farm: farmAttr,
     // trapDays: trapDaysAttr,
     // fieldName: fieldNameAttr,
@@ -463,7 +468,7 @@ const survey: Survey = {
       // margin: marginAttr,
     },
 
-    create({ photo, surveySample }) {
+    create({ photo, surveySample, location }) {
       const sample = new Sample({
         data: {
           surveyId: survey.id,
@@ -471,6 +476,7 @@ const survey: Survey = {
           enteredSrefSystem: 4326,
           [dateAttr.id]: surveySample!.data[dateAttr.id],
           [trapMarginAttr.id]: edgeMarginValue,
+          location: location ? { ...location } : location,
         },
       });
 
@@ -478,7 +484,10 @@ const survey: Survey = {
         sample.media.push(photo);
       }
 
-      sample.startGPS(loc => updateModelLocation(sample, loc));
+      // Repeated traps keep their saved location until manually changed.
+      if (location === undefined) {
+        sample.startGPS(loc => updateModelLocation(sample, loc));
+      }
 
       return sample;
     },
@@ -517,20 +526,15 @@ const survey: Survey = {
   },
 
   create() {
-    const sample = new Sample({
+    return new Sample({
       data: {
         surveyId: survey.id,
-        enteredSrefSystem: 4326,
         sampleMethodId: 2424, // Parent sample
         training: appModel.data.useTraining,
         [dateAttr.id]: new Date().toISOString(),
         [trapDaysAttr.id]: 1,
       },
     });
-
-    sample.startGPS(loc => updateModelLocation(sample, loc));
-
-    return sample;
   },
 
   verify(attrs, sample) {
@@ -545,9 +549,7 @@ const survey: Survey = {
         .min(1, 'Please add at least one trap.')
         .parse(sample.samples);
 
-      z.object({
-        location: locationSchema,
-      }).parse(attrs);
+      beetleSiteSchema.parse(attrs);
     } catch (attrError) {
       if (attrError instanceof z.ZodError) return attrError;
       throw attrError;

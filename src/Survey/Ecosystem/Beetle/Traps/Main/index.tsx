@@ -61,7 +61,7 @@ const MainComponent = ({ sample, onAddNewTrap, onTrapDelete }: Props) => {
           onPress={onAddNewTrap}
           color="secondary"
           prefix={<IonIcon icon={addOutline} className="size-6" />}
-          className="bg-secondary-600 mx-auto mt-7 mb-3"
+          className="bg-secondary-600 mx-auto mt-7"
         >
           Add Trap
         </Button>

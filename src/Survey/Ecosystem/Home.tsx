@@ -66,7 +66,19 @@ const EcosystemHome = () => {
 
           <SurveyCard
             header="Ground Beetles (Carabids)"
-            description="Trap and record ground beetles."
+            description={
+              <>
+                Survey ground beetles, natural predators of slugs and aphids.
+                <ul className="list-disc list-inside mt-2">
+                  <li>Record beetles caught in pitfall traps</li>
+                  <li>AI-assisted beetle identification included</li>
+                  <li>
+                    <b>For best results</b> use 3 traps per site and record how
+                    many days they were out
+                  </li>
+                </ul>
+              </>
+            }
             link={beetleSurvey.baseURL}
             icon={beetleSurvey.icon}
           />

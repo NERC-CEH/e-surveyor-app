@@ -171,7 +171,7 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
           onLongPress={navigateToSearch}
           onPress={photoSelect}
           prefix={<IonIcon icon={addCircleOutline} className="size-6" />}
-          className="mx-auto mt-7 mb-3"
+          className="mx-auto mt-7"
         >
           Plant Species
         </Button>
