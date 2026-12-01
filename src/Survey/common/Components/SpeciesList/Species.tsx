@@ -144,10 +144,10 @@ const Species = ({
 
     const earthIcon = notFoundInUK ? earth : checkmarkCircle;
 
-    if (probability > positiveThreshold) {
+    if (probability >= positiveThreshold) {
       idClass = '[--detail-icon-color:var(--id-positive-color)]';
       detailIcon = earthIcon;
-    } else if (probability > possibleThreshold) {
+    } else if (probability >= possibleThreshold) {
       idClass = '[--detail-icon-color:var(--id-possible-color)]';
       detailIcon = helpCircle;
     } else {
@@ -155,13 +155,7 @@ const Species = ({
       detailIcon = closeCircle;
     }
 
-    const speciesDoesNotExist = probability === 0;
-
-    if (speciesDoesNotExist) {
-      scientificName = 'Not found';
-      idClass = 'id-red';
-      detailIcon = closeCircle;
-    }
+    if (probability === 0 && !commonName) scientificName = 'Not found';
   }
 
   const onClickWrap = () => onClick(occurrence);

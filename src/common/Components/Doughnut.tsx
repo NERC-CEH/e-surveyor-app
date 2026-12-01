@@ -12,48 +12,45 @@ const options = {
   animation: { animation: false, animateRotate: false },
 };
 
-const getDoughnutData = (score: number) => {
-  const scorePercent = parseInt((score * 100).toFixed(0), 10);
+const getBand = (probability: number) => {
+  if (probability >= positiveThreshold)
+    return { color: '#4b9a43', maxPercent: 100 };
 
-  const color = () => {
-    if (scorePercent > positiveThreshold * 100) {
-      return '#4b9a43'; // green
-    }
+  if (probability >= possibleThreshold)
+    return { color: '#ffbc5e', maxPercent: positiveThreshold * 100 - 1 };
 
-    if (scorePercent > possibleThreshold * 100) {
-      return '#ffbc5e'; // yellow
-    }
-
-    return '#ff4e46'; // red
-  };
-
-  const remainingScorePercent = 100 - scorePercent;
-
-  return {
-    datasets: [
-      {
-        data: [scorePercent, remainingScorePercent],
-        backgroundColor: [color(), '#e2e2e2'],
-        borderWidth: [0, 0],
-      },
-    ],
-    text: `${scorePercent}%`,
-  };
+  return { color: '#ff4e46', maxPercent: possibleThreshold * 100 - 1 };
 };
 
 type Props = { probability: number };
 
-const Doughnut = ({ probability }: Props) => (
-  <div className="p-1.25 relative size-13 shrink-0 self-center">
-    <DoughnutChart
-      data={getDoughnutData(probability)}
-      options={options}
-      redraw
-    />
-    <div className="absolute top-0 left-0 flex h-full w-full items-center justify-center text-[0.7em]">
-      {getDoughnutData(probability).text}
+const Doughnut = ({ probability }: Props) => {
+  const { color, maxPercent } = getBand(probability);
+  const score = probability * 100;
+  // Don't round a score up into a band it hasn't reached.
+  const displayedScore = Math.min(Math.round(score), maxPercent);
+
+  const data = {
+    datasets: [
+      {
+        data: [score, 100 - score],
+        backgroundColor: [color, '#e2e2e2'],
+        borderWidth: [0, 0],
+      },
+    ],
+  };
+
+  return (
+    <div className="p-1.25 relative size-13 shrink-0 self-center">
+      <DoughnutChart data={data} options={options} redraw />
+      <div
+        className="absolute top-0 left-0 flex h-full w-full items-center justify-center text-[0.7em]"
+        style={probability === 0 ? { color } : undefined}
+      >
+        {displayedScore}%
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default Doughnut;

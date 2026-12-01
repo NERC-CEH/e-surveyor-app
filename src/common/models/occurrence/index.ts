@@ -27,8 +27,6 @@ import {
   Response as PlantNetResponse,
 } from './services/indiciaAI/plantNetResponse.d';
 
-const MOTH_IDENTIFICATION_THRESHOLD = 0.5;
-
 type PlantNetTaxonAttrs = {
   images?: Image[];
 };
@@ -258,7 +256,7 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
     if (
       !topSuggestion ||
       isNonUKSpecies ||
-      topSuggestion.probability < MOTH_IDENTIFICATION_THRESHOLD
+      topSuggestion.probability < config.possibleThreshold
     ) {
       this.data.taxon = UNKNOWN_SPECIES;
       return;
