@@ -399,10 +399,6 @@ ion-toolbar.location-input-attr ion-back-button {
   font-size: 1rem;
 }
 
-.rounded-list {
-  @apply bg-white [&_ion-icon[slot=start]]:me-4;
-}
-
 /* survey list helper class */
 .list {
   @apply px-2.5 flex flex-col gap-5 w-full max-w-xl mx-auto;

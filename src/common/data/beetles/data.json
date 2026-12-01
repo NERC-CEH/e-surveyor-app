@@ -1,0 +1,380 @@
+[
+  {
+    "id": 617294,
+    "preferredTaxaTaxonListId": 617294,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Abax parallelepipedus"
+  },
+  {
+    "id": -1,
+    "preferredTaxaTaxonListId": 617294,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Common Shoulderblade"
+  },
+  {
+    "id": 617295,
+    "preferredTaxaTaxonListId": 617295,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Amara"
+  },
+  {
+    "id": -2,
+    "preferredTaxaTaxonListId": 617295,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Sunshiners and moonshiners"
+  },
+  {
+    "id": 617296,
+    "preferredTaxaTaxonListId": 617296,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Anchomenus dorsalis"
+  },
+  {
+    "id": -3,
+    "preferredTaxaTaxonListId": 617296,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Copper club-back"
+  },
+  {
+    "id": 617297,
+    "preferredTaxaTaxonListId": 617297,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Badister bullatus"
+  },
+  {
+    "id": 617298,
+    "preferredTaxaTaxonListId": 617298,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Bembidion"
+  },
+  {
+    "id": -4,
+    "preferredTaxaTaxonListId": 617298,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Pin-palps"
+  },
+  {
+    "id": 617299,
+    "preferredTaxaTaxonListId": 617299,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Brachinus crepitans"
+  },
+  {
+    "id": -5,
+    "preferredTaxaTaxonListId": 617299,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Bombardier beetle"
+  },
+  {
+    "id": 617300,
+    "preferredTaxaTaxonListId": 617300,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Bradycellus"
+  },
+  {
+    "id": 617301,
+    "preferredTaxaTaxonListId": 617301,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Calathus fuscipes"
+  },
+  {
+    "id": -6,
+    "preferredTaxaTaxonListId": 617301,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Sawfoot ground beetle"
+  },
+  {
+    "id": 617302,
+    "preferredTaxaTaxonListId": 617302,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Calathus melanocephalus/cinctus"
+  },
+  {
+    "id": -7,
+    "preferredTaxaTaxonListId": 617302,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Saddled sawfoot ground beetle"
+  },
+  {
+    "id": 617420,
+    "preferredTaxaTaxonListId": 617420,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Carabus violaceus"
+  },
+  {
+    "id": -8,
+    "preferredTaxaTaxonListId": 617420,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Violet ground beetle"
+  },
+  {
+    "id": 617303,
+    "preferredTaxaTaxonListId": 617303,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Carabus"
+  },
+  {
+    "id": 617304,
+    "preferredTaxaTaxonListId": 617304,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Carbidae (smaller than 5mm)"
+  },
+  {
+    "id": 617305,
+    "preferredTaxaTaxonListId": 617305,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Harpalus affinis"
+  },
+  {
+    "id": -9,
+    "preferredTaxaTaxonListId": 617305,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Copper seed eater"
+  },
+  {
+    "id": 617306,
+    "preferredTaxaTaxonListId": 617306,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Harpalus rufipes"
+  },
+  {
+    "id": -10,
+    "preferredTaxaTaxonListId": 617306,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Strawberry seed beetle"
+  },
+  {
+    "id": 617307,
+    "preferredTaxaTaxonListId": 617307,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Harpalus tardus"
+  },
+  {
+    "id": -11,
+    "preferredTaxaTaxonListId": 617307,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Seed-eater"
+  },
+  {
+    "id": 617308,
+    "preferredTaxaTaxonListId": 617308,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Leistus ferrugineus"
+  },
+  {
+    "id": -12,
+    "preferredTaxaTaxonListId": 617308,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Plate jaw"
+  },
+  {
+    "id": 617309,
+    "preferredTaxaTaxonListId": 617309,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Leistus fulvibarbis"
+  },
+  {
+    "id": -13,
+    "preferredTaxaTaxonListId": 617309,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Plate jaw"
+  },
+  {
+    "id": 617310,
+    "preferredTaxaTaxonListId": 617310,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Leistus spinibarbis"
+  },
+  {
+    "id": -14,
+    "preferredTaxaTaxonListId": 617310,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Prussian plate-jaw"
+  },
+  {
+    "id": 617311,
+    "preferredTaxaTaxonListId": 617311,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Loricera pilicornis"
+  },
+  {
+    "id": -15,
+    "preferredTaxaTaxonListId": 617311,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Hair-trap ground beetle"
+  },
+  {
+    "id": 617312,
+    "preferredTaxaTaxonListId": 617312,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Nebria brevicollis/salina"
+  },
+  {
+    "id": -16,
+    "preferredTaxaTaxonListId": 617312,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Heartshield ground beetle"
+  },
+  {
+    "id": 617313,
+    "preferredTaxaTaxonListId": 617313,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Notiophilus"
+  },
+  {
+    "id": -17,
+    "preferredTaxaTaxonListId": 617313,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Big-eyed beetle"
+  },
+  {
+    "id": 617314,
+    "preferredTaxaTaxonListId": 617314,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Ophonus"
+  },
+  {
+    "id": 617315,
+    "preferredTaxaTaxonListId": 617315,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Poecilus cupreus/versicolor"
+  },
+  {
+    "id": -18,
+    "preferredTaxaTaxonListId": 617315,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Copper greenclock"
+  },
+  {
+    "id": 617316,
+    "preferredTaxaTaxonListId": 617316,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Pterostichus madidus"
+  },
+  {
+    "id": -19,
+    "preferredTaxaTaxonListId": 617316,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Common blackclock"
+  },
+  {
+    "id": 617317,
+    "preferredTaxaTaxonListId": 617317,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Pterostichus melanarius"
+  },
+  {
+    "id": -20,
+    "preferredTaxaTaxonListId": 617317,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Rainbeetle blackclock"
+  },
+  {
+    "id": 617318,
+    "preferredTaxaTaxonListId": 617318,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Pterostichus niger"
+  },
+  {
+    "id": -21,
+    "preferredTaxaTaxonListId": 617318,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Great Blackclock"
+  },
+  {
+    "id": 617319,
+    "preferredTaxaTaxonListId": 617319,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Pterostichus nigrita"
+  },
+  {
+    "id": 617320,
+    "preferredTaxaTaxonListId": 617320,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Pterostichus strenuus"
+  },
+  {
+    "id": 617321,
+    "preferredTaxaTaxonListId": 617321,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Pterostichus vernalis"
+  },
+  {
+    "id": 617419,
+    "preferredTaxaTaxonListId": 617419,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Stomis pumicatus"
+  },
+  {
+    "id": -22,
+    "preferredTaxaTaxonListId": 617419,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Longjaw ground beetle"
+  },
+  {
+    "id": 617418,
+    "preferredTaxaTaxonListId": 617418,
+    "taxonGroupId": 101,
+    "languageIso": "lat",
+    "taxon": "Trechus quadristriatus"
+  },
+  {
+    "id": -23,
+    "preferredTaxaTaxonListId": 617418,
+    "taxonGroupId": 101,
+    "languageIso": "eng",
+    "taxon": "Sienna flat beetle"
+  }
+]

@@ -1,50 +1,98 @@
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router';
-import { Main, Block, MenuAttrItem } from '@flumens';
-import beetleIcon from 'common/images/beetle.svg';
+import { Main, Block, Button, InfoMessage, type ChoiceValues } from '@flumens';
 import Occurrence from 'models/occurrence';
 import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
+import OccurrenceSpeciesRow from 'Survey/common/Components/OccurrenceSpeciesRow';
 import { occurrenceAbundanceAttr } from 'Survey/common/config';
-import { occurrenceCommentAttr } from '../config';
+import {
+  beetleMeasuredLengthAttr,
+  beetleSizeAttr,
+  occurrenceCommentAttr,
+} from '../config';
 
 type Props = {
   occurrence: Occurrence;
   isDisabled: boolean;
+  onDelete: () => void;
+  onReidentify: () => void;
 };
 
-const OccurrenceMain = ({ occurrence, isDisabled }: Props) => {
+const OccurrenceMain = ({
+  occurrence,
+  isDisabled,
+  onDelete,
+  onReidentify,
+}: Props) => {
   const { url } = useRouteMatch();
 
   const recordAttrs = { isDisabled, record: occurrence.data };
-
-  const species = occurrence.getSpecies();
-  const speciesName =
-    species?.scientificName || species?.commonName || 'Not identified';
 
   return (
     <Main>
       <div className="m-2.5 flex flex-col gap-4 pb-5">
         <div className="rounded-list">
-          <div className="list-divider">Photos</div>
+          <div className="list-divider flex items-center justify-between">
+            <span>Photos</span>
+            {!isDisabled && (
+              <Button
+                className="px-2 py-1 text-sm"
+                onPress={onReidentify}
+                isDisabled={
+                  !occurrence.media.length || occurrence.isIdentifying
+                }
+              >
+                {occurrence.isIdentifying ? 'Identifying…' : 'Re-identify'}
+              </Button>
+            )}
+          </div>
           <PhotoPicker model={occurrence} />
+          <InfoMessage inline>
+            Add photos of the same beetle here. Use Add species in the trap to
+            record another beetle.
+          </InfoMessage>
         </div>
 
         <div className="rounded-list">
           <div className="list-divider">Species Details</div>
-          <MenuAttrItem
-            routerLink={`${url}/species`}
-            value={speciesName}
-            icon={beetleIcon}
-            label="Species"
-            skipValueTranslation
-            disabled={isDisabled}
-            lines="full"
+          <OccurrenceSpeciesRow
+            species={occurrence.getSpecies()}
+            to={`${url}/species`}
+            isDisabled={isDisabled}
           />
 
           <Block block={occurrenceAbundanceAttr} {...recordAttrs} />
+          <Block
+            block={beetleSizeAttr}
+            record={occurrence.metadata}
+            isDisabled={isDisabled}
+            onChange={(value: ChoiceValues<typeof beetleSizeAttr.choices>) => {
+              occurrence.metadata[beetleSizeAttr.id] = value;
+              occurrence.save();
+            }}
+          />
+          <Block
+            block={beetleMeasuredLengthAttr}
+            record={occurrence.metadata}
+            isDisabled={isDisabled}
+            onChange={(value: number | null) => {
+              occurrence.metadata[beetleMeasuredLengthAttr.id] = value;
+              occurrence.save();
+            }}
+          />
 
           <Block block={occurrenceCommentAttr} {...recordAttrs} />
         </div>
+
+        {!isDisabled && (
+          <Button
+            color="danger"
+            className="mx-auto mt-10 w-fit px-5 shadow-md"
+            onPress={onDelete}
+          >
+            Delete
+          </Button>
+        )}
       </div>
     </Main>
   );

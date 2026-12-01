@@ -16,6 +16,8 @@ import userModel from 'models/user';
 import { SpeciesNames } from 'Components/ReportView/helpers';
 import beetleSurveyConfig, {
   trapDaysAttr,
+  trapDisturbanceAttr,
+  trapWeatherAttr,
 } from 'Survey/Ecosystem/Beetle/config';
 import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
 import pointSurveyConfig from 'Survey/Habitat/Free/config';
@@ -49,6 +51,9 @@ type Metadata = SampleMetadata & {
   saved?: boolean;
   repeatVisitChosen?: boolean;
   nothingCaught?: boolean;
+  // Keep these local until the warehouse has matching sample attributes.
+  trapDisturbance?: ChoiceValues<typeof trapDisturbanceAttr.choices>;
+  trapWeather?: ChoiceValues<typeof trapWeatherAttr.choices>;
   /**
    * If the sample has basic top-level details entered.
    * Doesn't mean the details aren't changed and are valid though.
@@ -253,10 +258,7 @@ export default class Sample extends SampleModel<Data, Metadata> {
       return this.samples.some(identifying);
     }
 
-    const [occ] = this.occurrences;
-    if (!occ?.media[0]) return false;
-
-    return occ.isIdentifying;
+    return this.occurrences.some(occurrence => occurrence.isIdentifying);
   }
 
   getPrettyName() {

@@ -10,9 +10,7 @@ import {
 } from '@flumens';
 import { NavContext } from '@ionic/react';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
-import appModel from 'models/app';
-import Sample, { useValidateCheck } from 'models/sample';
-import { useUserStatusCheck } from 'models/user';
+import type Sample from 'models/sample';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
 import RepeatSurveyCard, {
   canChooseRepeatVisit,
@@ -20,8 +18,7 @@ import RepeatSurveyCard, {
   getLastVisit,
 } from 'Survey/common/Components/RepeatSurveyCard';
 import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
-import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
-import config from '../config';
+import useFinishSurveyWithReport from 'Survey/common/useFinishSurveyWithReport';
 import Main from './Main';
 
 const HomeController = () => {
@@ -32,45 +29,9 @@ const HomeController = () => {
   const { navigate } = useContext(NavContext);
   const { isScrolled } = useHeaderScroll();
   const toast = useToast();
-  const checkSampleStatus = useValidateCheck(sample);
-  const checkUserStatus = useUserStatusCheck();
-  const showUploadSurveyConfirmation = useUploadSurveyConfirmation();
-
-  const onFinish = async () => {
-    if (sample.isSynchronising) return;
-
-    if (sample.isUploaded) {
-      navigate(`${url}/report`);
-      return;
-    }
-
-    if (!checkSampleStatus()) return;
-
-    try {
-      const isUserOK = await checkUserStatus();
-      if (!isUserOK) return;
-
-      const isConfirmed = await showUploadSurveyConfirmation();
-      if (!isConfirmed) return;
-
-      sample.cleanUp();
-
-      if (!sample.metadata.saved) {
-        sample.data.surveyEndTime = toISOTimezoneString(new Date());
-      }
-
-      sample.metadata.saved = true;
-      await sample.save();
-
-      const isUploaded = await sample.syncRemote(toast.error);
-      if (!isUploaded) return;
-
-      appModel.data[`draftId:${config.name}`] = '';
-      navigate(`${url}/report`);
-    } catch (error) {
-      toast.error(error);
-    }
-  };
+  const onFinish = useFinishSurveyWithReport(sample, `${url}/report`, () => {
+    sample.data.surveyEndTime = toISOTimezoneString(new Date());
+  });
 
   const lastVisit = getLastVisit(sample);
 
@@ -114,7 +75,10 @@ const HomeController = () => {
   };
 
   const finishButton = sample.isSynchronising ? null : (
-    <HeaderButton onClick={onFinish} isInvalid={!!sample.validateRemote()}>
+    <HeaderButton
+      onClick={onFinish}
+      isInvalid={!sample.isUploaded && !!sample.validateRemote()}
+    >
       {sample.isUploaded ? 'Report' : 'Finish'}
     </HeaderButton>
   );

@@ -67,6 +67,10 @@ appConfig.plugins.push(
         from: 'src/common/data/moths/data.json',
         to: 'assets/taxa/moths/data.json',
       },
+      {
+        from: 'src/common/data/beetles/data.json',
+        to: 'assets/taxa/beetles/data.json',
+      },
       { from: 'node_modules/sql.js/dist/sql-wasm.wasm', to: 'assets' },
     ],
   })

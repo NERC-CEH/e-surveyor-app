@@ -1,14 +1,10 @@
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router';
 import { Block, Main, Button } from '@flumens';
-import { IonItem } from '@ionic/react';
 import Occurrence from 'models/occurrence';
 import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
-import SpeciesConfidence from 'Survey/common/Components/SpeciesConfidence';
-import {
-  MachineInvolvement,
-  occurrenceAbundanceAttr,
-} from 'Survey/common/config';
+import OccurrenceSpeciesRow from 'Survey/common/Components/OccurrenceSpeciesRow';
+import { occurrenceAbundanceAttr } from 'Survey/common/config';
 
 type Props = {
   occurrence: Occurrence;
@@ -53,35 +49,11 @@ const OccurrenceMain = ({
           </div>
 
           <div className="rounded-list rounded-lg overflow-hidden">
-            <IonItem
-              className="ps-ion-1 pe-ion-i-1"
-              lines="full"
-              button
-              routerLink={`${url}/species`}
-              disabled={isDisabled}
-              detail={false}
-              aria-label="Select species"
-            >
-              <div className="flex gap-2 w-full items-center">
-                <div className="flex flex-col flex-1 min-w-0 py-2 pl-3">
-                  {(species?.commonName || !species?.scientificName) && (
-                    <div className="font-semibold line-clamp-1">
-                      {species?.commonName || 'Select species'}
-                    </div>
-                  )}
-                  <div className="italic line-clamp-1">
-                    {species?.scientificName}
-                  </div>
-                </div>
-
-                <SpeciesConfidence
-                  probability={species?.probability || 0}
-                  isHumanSelected={
-                    species?.machineInvolvement === MachineInvolvement.HUMAN
-                  }
-                />
-              </div>
-            </IonItem>
+            <OccurrenceSpeciesRow
+              species={species}
+              to={`${url}/species`}
+              isDisabled={isDisabled}
+            />
 
             <Block block={occurrenceAbundanceAttr} {...recordAttrs} />
           </div>

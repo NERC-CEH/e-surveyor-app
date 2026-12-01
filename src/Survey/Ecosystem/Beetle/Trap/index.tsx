@@ -6,11 +6,12 @@ import {
   useAlert,
   device,
   useSample,
+  useToast,
 } from '@flumens';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import appModel from 'models/app';
 import Media from 'models/image';
-import Sample from 'models/sample';
+import type Sample from 'models/sample';
 import { usePromptImageSource } from 'Components/PhotoPickers/PhotoPicker';
 import Main from './Main';
 
@@ -66,6 +67,7 @@ const TrapController = () => {
   if (!subSample) throw new Error('Sub-sample is missing');
 
   const alert = useAlert();
+  const toast = useToast();
   const { isScrolled } = useHeaderScroll();
 
   const isDisabled = subSample.isUploaded;
@@ -84,7 +86,7 @@ const TrapController = () => {
       subSample.occurrences.push(newOccurrence);
       subSample.save();
 
-      device.isOnline && newOccurrence.identify();
+      if (device.isOnline) newOccurrence.identify('beetle').catch(toast.error);
     }
   };
 
@@ -101,7 +103,7 @@ const TrapController = () => {
 
     if (!photoURLs?.length) return;
 
-    attachImages(photoURLs);
+    await attachImages(photoURLs).catch(toast.error);
   };
 
   return (

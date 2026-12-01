@@ -122,12 +122,12 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
   }
 
   async identifyBeetle() {
-    await this.media[0].uploadFile();
-    const url = this.media[0].getRemoteURL();
+    const photos = [...this.media];
+    await Promise.all(photos.map(photo => photo.uploadFile()));
 
     const res = await identifyImage({
       model: 'waarneming',
-      images: [url],
+      images: photos.map(photo => photo.getRemoteURL()),
       url: config.backend.url,
       getAccessToken: () => userModel.getAccessToken(),
       listId: 280, // beetles
@@ -139,7 +139,9 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
       sp2.probability - sp1.probability;
     suggestions.sort(byScore);
 
-    this.media[0].data.identified = true;
+    photos.forEach(photo => {
+      photo.data.identified = true;
+    });
 
     const topSuggestion = suggestions[0];
     const isNonUKSpecies = !Number.isFinite(topSuggestion?.warehouseId);
@@ -158,37 +160,7 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
 
     this.data.taxon = taxon;
 
-    // check if same species already exists in the trap
-    const trap = this.parent;
-    if (!trap) return; // Standalone identification has no parent record to save or merge into.
-
-    const matchingSpecies = (occ: Occurrence) =>
-      occ !== this && occ.data.taxon?.warehouseId === taxon.warehouseId;
-
-    const existingOccurrence = trap.occurrences.find(matchingSpecies);
-
-    if (existingOccurrence) {
-      // merge photos
-      while (this.media.length) {
-        const photo = this.media.pop();
-        if (photo) {
-          existingOccurrence.media.push(photo);
-        }
-      }
-
-      // increment abundance
-      const abundanceAttrId = occurrenceAbundanceAttr.id;
-      const currentAbundance = existingOccurrence.data[abundanceAttrId] || 1;
-      existingOccurrence.data[abundanceAttrId] = currentAbundance + 1;
-
-      existingOccurrence.save();
-
-      // delete the new occurrence
-      this.destroy();
-      trap.save();
-    } else {
-      this.save();
-    }
+    if (this.parent) await this.save();
   }
 
   async identifyPlant() {

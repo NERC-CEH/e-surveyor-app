@@ -1,37 +1,66 @@
-import { AttrPage, useSample } from 'common/flumens';
+import { useContext } from 'react';
+import { observer } from 'mobx-react';
+import { Button, Header, Main, Page, useSample, useToast } from '@flumens';
+import { NavContext } from '@ionic/react';
+import TaxonSearch from 'common/Components/TaxonSearch';
 import type Occurrence from 'models/occurrence';
-import type { Taxon } from 'models/occurrence';
 import type Sample from 'models/sample';
-import { beetleSpecies } from './config';
+import { MachineInvolvement } from 'Survey/common/config';
+import { NOT_A_BEETLE, UNKNOWN_BEETLE } from './config';
 
-const EditSpecies = () => {
-  const { occurrence } = useSample<Sample, Occurrence>();
-  if (!occurrence) throw new Error('Occurrence is missing');
+const otherChoices = [NOT_A_BEETLE, UNKNOWN_BEETLE];
 
-  const attrProps = {
-    input: 'radio',
-    inputProps: { options: beetleSpecies },
-    set(warehouseId: string, model: Occurrence) {
-      const byWarehouseId = (option: (typeof beetleSpecies)[number]) =>
-        option.value === warehouseId;
-      const species = beetleSpecies.find(byWarehouseId);
-      const taxon: Taxon = {
-        probability: 1,
-        warehouseId: Number(warehouseId),
-        commonName: species?.commonName || '',
-        scientificName:
-          species?.scientificName ||
-          (typeof species?.label === 'string' ? species.label : ''),
-        tvk: '',
-      };
-      model.data.taxon = taxon;
-    },
-    get() {
-      return occurrence.data.taxon?.warehouseId.toString();
-    },
-  };
-
-  return <AttrPage model={occurrence} attr="taxon" attrProps={attrProps} />;
+type SpeciesChoice = {
+  scientificName: string;
+  warehouseId: number;
+  tvk?: string;
 };
 
-export default EditSpecies;
+const EditSpecies = () => {
+  const { subSample, occurrence } = useSample<Sample, Occurrence>();
+  if (!subSample || !occurrence) throw new Error('Beetle record is missing');
+
+  const { goBack } = useContext(NavContext);
+  const toast = useToast();
+  const { isDisabled } = subSample;
+
+  const onSelect = async (species: SpeciesChoice) => {
+    if (subSample.isDisabled) return;
+
+    occurrence.data.taxon = {
+      ...species,
+      probability: 1,
+      machineInvolvement: MachineInvolvement.HUMAN,
+      tvk: species.tvk || '',
+    };
+
+    try {
+      await subSample.save();
+      goBack();
+    } catch (error) {
+      toast.error(error);
+    }
+  };
+
+  return (
+    <Page id="beetle-species-search" className="theme-ecosystem">
+      <Header title="Species" />
+      <Main>
+        <TaxonSearch list="beetles" onSpeciesSelected={onSelect} />
+        <div className="list mt-4">
+          {otherChoices.map(choice => (
+            <Button
+              key={choice.warehouseId}
+              isDisabled={isDisabled}
+              onPress={() => onSelect(choice)}
+            >
+              {choice.scientificName}
+            </Button>
+          ))}
+        </div>
+      </Main>
+    </Page>
+  );
+};
+
+export default observer(EditSpecies);

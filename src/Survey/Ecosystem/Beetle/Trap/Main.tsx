@@ -7,14 +7,21 @@ import {
   openOutline,
 } from 'ionicons/icons';
 import { useRouteMatch } from 'react-router';
-import { Block, Button, Main, MenuAttrItem } from '@flumens';
+import {
+  Block,
+  Button,
+  InfoMessage,
+  Main,
+  MenuAttrItem,
+  type ChoiceValues,
+} from '@flumens';
 import { IonIcon, NavContext } from '@ionic/react';
 import InfoBackgroundMessage from 'common/Components/InfoBackgroundMessage';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import beetleIcon from 'common/images/beetle.svg';
 import Occurrence from 'models/occurrence';
 import Sample from 'models/sample';
-import SinglePhotoPicker from 'Components/PhotoPickers/SinglePhotoPicker';
+import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
 import GridRefValue from 'Survey/common/Components/GridRefValue';
 import MenuDateAttr from 'Survey/common/Components/MenuDateAttr';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
@@ -25,9 +32,10 @@ import {
   noBeetlesCaughtBlock,
   trapCommentAttr,
   trapDaysAttr,
+  trapDisturbanceAttr,
   trapMarginAttr,
+  trapWeatherAttr,
 } from '../config';
-import './styles.scss';
 
 type Props = {
   subSample: Sample;
@@ -41,6 +49,7 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
   const [showGuide, setShowGuide] = useState(false);
   const mainProps = useHeaderScroll();
 
+  const hasSpecies = !!subSample.occurrences.length;
   const prettyGridRef = <GridRefValue sample={subSample} />;
 
   const recordAttrs = { isDisabled, record: subSample.data };
@@ -57,112 +66,133 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
           {isDisabled && <UploadedRecordInfoMessage />}
         </StarsBackground>
 
-        <div className="flex flex-col">
-          <div className="list">
-            <div className="card top p-0! overflow-hidden flex flex-col gap-1 bg-transparent!">
-              <Button
-                href="https://www.rothamsted.ac.uk/sites/default/files/How%20to%20pitfall%20trap%20on%20your%20farm.pdf"
-                prefix={<IonIcon icon={bookOutline} size="small" />}
-                suffix={<IonIcon icon={openOutline} size="small" />}
-                className="text-left bg-white!"
-              >
-                Click here for the guidance documents.
-              </Button>
+        <div className="list">
+          <div className="card top p-0! overflow-hidden flex flex-col gap-1 bg-transparent!">
+            <Button
+              href="https://www.rothamsted.ac.uk/sites/default/files/How%20to%20pitfall%20trap%20on%20your%20farm.pdf"
+              prefix={<IonIcon icon={bookOutline} size="small" />}
+              suffix={<IonIcon icon={openOutline} size="small" />}
+              className="text-left bg-white!"
+            >
+              Click here for the guidance documents.
+            </Button>
 
-              <Button
-                prefix={<IonIcon icon={beetleIcon} className="size-6" />}
-                className="text-left bg-white!"
-                onPress={() => setShowGuide(true)}
-              >
-                Carabid identification guide
-              </Button>
-            </div>
-
-            <div className="rounded-list">
-              <div className="list-divider">Details</div>
-              <SinglePhotoPicker label="Trap photo" model={subSample} />
-              <MenuAttrItem
-                routerLink={`${url}/map`}
-                value={prettyGridRef}
-                icon={locationOutline}
-                label="Trap Location"
-                skipValueTranslation
-                disabled={isDisabled}
-                lines="full"
-              />
-
-              <MenuDateAttr
-                label="Date put out"
-                value={subSample.data.date}
-                isDisabled={isDisabled}
-                onChange={value => {
-                  subSample.data.date = value;
-                  subSample.save();
-                }}
-              />
-              <Block
-                block={trapDaysAttr}
-                {...recordAttrs}
-                onChange={(value: number | null) => {
-                  subSample.data[trapDaysAttr.id] = value;
-                  subSample.save();
-                }}
-              />
-              <Block block={trapMarginAttr} {...recordAttrs} />
-              {!subSample.occurrences.length &&
-                (!isDisabled || subSample.metadata.nothingCaught) && (
-                  <Block
-                    block={noBeetlesCaughtBlock}
-                    record={subSample.metadata}
-                    isDisabled={isDisabled}
-                    onChange={(checked: boolean) => {
-                      subSample.metadata.nothingCaught = checked;
-                      subSample.save();
-                    }}
-                  />
-                )}
-              <Block block={trapCommentAttr} {...recordAttrs} />
-            </div>
+            <Button
+              prefix={<IonIcon icon={beetleIcon} className="size-6" />}
+              className="text-left bg-white!"
+              onPress={() => setShowGuide(true)}
+            >
+              Carabid identification guide
+            </Button>
           </div>
 
-          {!isDisabled && !subSample.metadata.nothingCaught && (
-            <Button
-              onPress={onAddNewSpecies}
-              color="secondary"
-              prefix={<IonIcon icon={cameraOutline} className="size-6" />}
-              className="mx-auto mt-10 bg-secondary-600"
-            >
-              Add species
-            </Button>
-          )}
+          <div className="rounded-list overflow-hidden">
+            <div className="list-divider">Trap photo</div>
+            <PhotoPicker model={subSample} />
+          </div>
 
-          {!isDisabled && (
-            <InfoBackgroundMessage name="showBeetlePhotoTip" className="mt-4">
-              Take one photo per beetle. Each one is kept as its own record with
-              its own size; they're only combined by species in the report.
-            </InfoBackgroundMessage>
-          )}
-
-          {!subSample.occurrences.length &&
-            !subSample.metadata.nothingCaught && (
-              <InfoBackgroundMessage className="mt-4">
-                Your species list is empty. <br /> Tap the orange species button
-                to add your first beetle.
-              </InfoBackgroundMessage>
-            )}
-
-          {!!subSample.occurrences.length && (
-            <div className="flex flex-col gap-5">
-              <SpeciesList
-                occurrences={subSample.occurrences}
-                isDisabled={isDisabled}
-                disableAI
-                onOccurrenceClick={navigateToOccurrence}
-                useNumberedList
-              />
-            </div>
-          )}
+          <div className="rounded-list">
+            <div className="list-divider">Trap details</div>
+            <MenuAttrItem
+              routerLink={`${url}/map`}
+              value={prettyGridRef}
+              icon={locationOutline}
+              label="Trap Location"
+              skipValueTranslation
+              disabled={isDisabled}
+              lines="full"
+            />
+            <Block block={trapMarginAttr} {...recordAttrs} />
+            <MenuDateAttr
+              label="Date put out"
+              value={subSample.data.date}
+              isDisabled={isDisabled}
+              onChange={value => {
+                subSample.data.date = value;
+                subSample.save();
+              }}
+            />
+            <InfoMessage inline>
+              How many days the trap was left out before you emptied it.
+            </InfoMessage>
+            <Block
+              block={trapDaysAttr}
+              {...recordAttrs}
+              onChange={(value: number | null) => {
+                subSample.data[trapDaysAttr.id] = value;
+                subSample.save();
+              }}
+            />
+            <Block
+              block={trapDisturbanceAttr}
+              record={subSample.metadata}
+              isDisabled={isDisabled}
+              onChange={(
+                value: ChoiceValues<typeof trapDisturbanceAttr.choices>
+              ) => {
+                subSample.metadata.trapDisturbance = value;
+                subSample.save();
+              }}
+            />
+            <Block
+              block={trapWeatherAttr}
+              record={subSample.metadata}
+              isDisabled={isDisabled}
+              onChange={(
+                value: ChoiceValues<typeof trapWeatherAttr.choices>
+              ) => {
+                subSample.metadata.trapWeather = value;
+                subSample.save();
+              }}
+            />
+            {!hasSpecies &&
+              (!isDisabled || subSample.metadata.nothingCaught) && (
+                <Block
+                  block={noBeetlesCaughtBlock}
+                  record={subSample.metadata}
+                  isDisabled={isDisabled}
+                  onChange={(checked: boolean) => {
+                    subSample.metadata.nothingCaught = checked;
+                    subSample.save();
+                  }}
+                />
+              )}
+            <Block block={trapCommentAttr} {...recordAttrs} />
+          </div>
         </div>
+
+        {!isDisabled && !subSample.metadata.nothingCaught && (
+          <Button
+            color="secondary"
+            prefix={<IonIcon src={cameraOutline} className="size-5" />}
+            onPress={onAddNewSpecies}
+            className="bg-secondary-600 mx-auto mt-10"
+          >
+            Add species
+          </Button>
+        )}
+
+        {!isDisabled && (
+          <InfoBackgroundMessage name="showBeetlePhotoTip">
+            Take one photo per beetle. Each one is kept as its own record with
+            its own size; they're only combined by species in the report.
+          </InfoBackgroundMessage>
+        )}
+
+        {!hasSpecies && !subSample.metadata.nothingCaught && (
+          <InfoBackgroundMessage>
+            Your species list is empty. <br /> Tap Add species to take a photo
+            of your first beetle.
+          </InfoBackgroundMessage>
+        )}
+
+        <SpeciesList
+          occurrences={subSample.occurrences}
+          isDisabled={isDisabled}
+          disableAI
+          onOccurrenceClick={navigateToOccurrence}
+          useNumberedList
+        />
       </Main>
 
       <BeetleGuide isOpen={showGuide} onClose={() => setShowGuide(false)} />

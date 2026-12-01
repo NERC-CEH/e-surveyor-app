@@ -2,6 +2,7 @@ import beetleSurveyConfig from 'Survey/Ecosystem/Beetle/config';
 import mothSurveyConfig, {
   UNKNOWN_SPECIES,
 } from 'Survey/Ecosystem/Moth/config';
+import { occurrenceAbundanceAttr } from 'Survey/common/config';
 import Occurrence from '.';
 import Media from '../image';
 import identifyImage from './services/indiciaAI';
@@ -198,6 +199,58 @@ describe('Occurrence identification', () => {
     expect(occurrence.media[0].data.identified).toBe(true);
     expect(occurrence.isIdentifying).toBe(false);
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('keeps an existing beetle separate when re-identification finds the same species as another record', async () => {
+    // Given
+    const abundance = occurrenceAbundanceAttr.id;
+    const occurrence = new Occurrence({
+      data: { [abundance]: 2 },
+      media: [{}, {}],
+    });
+    const match = new Occurrence({
+      data: { ...occurrence.data, taxon: mothSuggestion },
+    });
+    const trap = { occurrences: [occurrence, match], save: jest.fn() };
+    occurrence.parent = trap;
+
+    // When
+    await occurrence.identify('beetle');
+
+    // Then
+    expect(trap.occurrences).toEqual([occurrence, match]);
+    expect(occurrence.data.taxon.warehouseId).toBe(mothSuggestion.warehouseId);
+    expect(occurrence.data[abundance]).toBe(2);
+    expect(occurrence.media).toHaveLength(2);
+    expect(trap.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends every beetle photo in one Waarneming request', async () => {
+    // Given
+    const occurrence = new Occurrence({
+      media: [{ data: { identified: true } }, {}],
+    });
+    Media.prototype.getRemoteURL
+      .mockReturnValueOnce('first-photo')
+      .mockReturnValueOnce('second-photo');
+
+    // When
+    await occurrence.identify('beetle');
+
+    // Then
+    expect(Media.prototype.uploadFile).toHaveBeenCalledTimes(2);
+    expect(identifyImage).toHaveBeenCalledTimes(1);
+    expect(identifyImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'waarneming',
+        listId: 280,
+        images: ['first-photo', 'second-photo'],
+      })
+    );
+    expect(occurrence.media.map(photo => photo.data.identified)).toEqual([
+      true,
+      true,
+    ]);
   });
 
   it('still defaults standalone identification to plants', async () => {

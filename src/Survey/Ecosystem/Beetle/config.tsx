@@ -1,5 +1,11 @@
-import type { ReactNode } from 'react';
-import { clipboardOutline, locationOutline, timeOutline } from 'ionicons/icons';
+import {
+  alertCircleOutline,
+  clipboardOutline,
+  locationOutline,
+  partlySunnyOutline,
+  resizeOutline,
+  timeOutline,
+} from 'ionicons/icons';
 import { object, z } from 'zod';
 import { updateModelLocation } from '@flumens';
 import {
@@ -11,7 +17,7 @@ import {
 import { IonIcon } from '@ionic/react';
 import icon from 'common/images/beetle.svg';
 import appModel from 'common/models/app';
-import Occurrence from 'common/models/occurrence';
+import Occurrence, { type Taxon } from 'common/models/occurrence';
 import Sample from 'common/models/sample';
 import {
   Survey,
@@ -21,189 +27,19 @@ import {
   occurrenceAbundanceAttr,
 } from 'Survey/common/config';
 
-type ExtendedOption = {
-  value: string;
-  label?: ReactNode;
-  isPlaceholder?: boolean;
-  commonName?: string;
-  scientificName?: string;
+// The warehouse checklist report excludes these recording choices.
+export const NOT_A_BEETLE = {
+  warehouseId: 617322,
+  scientificName: 'This is not a beetle',
 };
 
-const addLabels = (option: ExtendedOption) => {
-  if (option.label || option.isPlaceholder) return option;
-
-  if (option.commonName) {
-    option.label = (
-      <div className="flex flex-col">
-        <div className="font-semibold">{option.commonName}</div>
-        <div className="italic">{option.scientificName}</div>
-      </div>
-    );
-    return option;
-  }
-
-  option.label = <i>{option.scientificName}</i>;
-  return option;
+export const UNKNOWN_BEETLE = {
+  warehouseId: 617383,
+  scientificName: 'Unknown beetle',
 };
-
-// https://warehouse1.indicia.org.uk/index.php/taxon_list/edit/280?tab=taxa
-export const beetleSpecies: ExtendedOption[] = [
-  { label: 'This is not a beetle', value: '617322' },
-  { label: 'Unknown beetle', value: '617383' },
-
-  { isPlaceholder: true, value: '' },
-  { isPlaceholder: true, value: 'Species' },
-  {
-    commonName: 'Common Shoulderblade',
-    scientificName: 'Abax parallelepipedus',
-    value: '617294',
-  },
-  {
-    commonName: 'Sunshiners and moonshiners',
-    scientificName: 'Amara',
-    value: '617295',
-  },
-  {
-    commonName: 'Copper club-back',
-    scientificName: 'Anchomenus dorsalis',
-    value: '617296',
-  },
-  {
-    scientificName: 'Badister bullatus',
-    value: '617297',
-  },
-  {
-    commonName: 'Pin-palps',
-    scientificName: 'Bembidion',
-    value: '617298',
-  },
-  {
-    commonName: 'Bombardier beetle',
-    scientificName: 'Brachinus crepitans',
-    value: '617299',
-  },
-  {
-    scientificName: 'Bradycellus',
-    value: '617300',
-  },
-  {
-    commonName: 'Sawfoot ground beetle',
-    scientificName: 'Calathus fuscipes',
-    value: '617301',
-  },
-  {
-    commonName: 'Saddled sawfoot ground beetle',
-    scientificName: 'Calathus melanocephalus/cinctus',
-    value: '617302',
-  },
-  {
-    commonName: 'Violet ground beetle',
-    scientificName: 'Carabus violaceus',
-    value: '617420',
-  },
-  {
-    scientificName: 'Carabus',
-    value: '617303',
-  },
-  {
-    scientificName: 'Carbidae (smaller than 5mm)',
-    value: '617304',
-  },
-  {
-    commonName: 'Copper seed eater',
-    scientificName: 'Harpalus affinis',
-    value: '617305',
-  },
-  {
-    commonName: 'Strawberry seed beetle',
-    scientificName: 'Harpalus rufipes',
-    value: '617306',
-  },
-  {
-    commonName: 'Seed-eater',
-    scientificName: 'Harpalus tardus',
-    value: '617307',
-  },
-  {
-    commonName: 'Plate jaw',
-    scientificName: 'Leistus ferrugineus',
-    value: '617308',
-  },
-  {
-    commonName: 'Plate jaw',
-    scientificName: 'Leistus fulvibarbis',
-    value: '617309',
-  },
-  {
-    commonName: 'Prussian plate-jaw',
-    scientificName: 'Leistus spinibarbis',
-    value: '617310',
-  },
-  {
-    commonName: 'Hair-trap ground beetle',
-    scientificName: 'Loricera pilicornis',
-    value: '617311',
-  },
-  {
-    commonName: 'Heartshield ground beetle',
-    scientificName: 'Nebria brevicollis/salina',
-    value: '617312',
-  },
-  {
-    commonName: 'Big-eyed beetle',
-    scientificName: 'Notiophilus',
-    value: '617313',
-  },
-  {
-    scientificName: 'Ophonus',
-    value: '617314',
-  },
-  {
-    commonName: 'Copper greenclock',
-    scientificName: 'Poecilus cupreus/versicolor',
-    value: '617315',
-  },
-  {
-    commonName: 'Common blackclock',
-    scientificName: 'Pterostichus madidus',
-    value: '617316',
-  },
-  {
-    commonName: 'Rainbeetle blackclock',
-    scientificName: 'Pterostichus melanarius',
-    value: '617317',
-  },
-  {
-    commonName: 'Great Blackclock',
-    scientificName: 'Pterostichus niger',
-    value: '617318',
-  },
-  {
-    scientificName: 'Pterostichus nigrita',
-    value: '617319',
-  },
-  {
-    scientificName: 'Pterostichus strenuus',
-    value: '617320',
-  },
-  {
-    scientificName: 'Pterostichus vernalis',
-    value: '617321',
-  },
-  {
-    commonName: 'Longjaw ground beetle',
-    scientificName: 'Stomis pumicatus',
-    value: '617419',
-  },
-  {
-    commonName: 'Sienna flat beetle',
-    scientificName: 'Trechus quadristriatus',
-    value: '617418',
-  },
-].map(addLabels);
 
 export const noBeetlesCaughtBlock = {
-  id: 'nothingCaught',
+  id: 'nothingCaught', // TODO: Set up a warehouse sample attribute for empty traps.
   type: 'yesNoInput',
   appearance: 'toggle',
   title: 'No beetles caught',
@@ -237,12 +73,73 @@ export const trapMarginAttr = {
   ],
 } as const satisfies ChoiceInputConf;
 
+const notRecorded = { title: 'Not recorded', dataName: 'not-recorded' };
+
+export const trapDisturbanceAttr = {
+  id: 'trapDisturbance', // TODO: Set up a warehouse sample attribute and choice terms.
+  type: 'choiceInput',
+  title: 'Trap disturbed?',
+  appearance: 'button',
+  placeholder: notRecorded.title,
+  description:
+    'Disturbed traps are kept, but flagged so they don’t skew the results.',
+  prefix: <IonIcon icon={alertCircleOutline} className="size-6" />,
+  choices: [
+    notRecorded,
+    { title: 'No', dataName: 'no' },
+    { title: 'Flooded', dataName: 'flooded' },
+    { title: 'Dug up or damaged', dataName: 'damaged' },
+    { title: 'Trampled', dataName: 'trampled' },
+    { title: 'Other', dataName: 'other' },
+  ],
+} as const satisfies ChoiceInputConf;
+
+export const trapWeatherAttr = {
+  id: 'trapWeather', // TODO: Set up a warehouse sample attribute and choice terms.
+  type: 'choiceInput',
+  title: 'Weather (optional)',
+  appearance: 'button',
+  placeholder: notRecorded.title,
+  description: 'Weather is for the time the trap was out.',
+  prefix: <IonIcon icon={partlySunnyOutline} className="size-6" />,
+  choices: [
+    notRecorded,
+    { title: 'Dry', dataName: 'dry' },
+    { title: 'Mostly dry', dataName: 'mostly-dry' },
+    { title: 'Some rain', dataName: 'some-rain' },
+    { title: 'Heavy rain', dataName: 'heavy-rain' },
+    { title: 'Frost', dataName: 'frost' },
+    { title: 'Hot', dataName: 'hot' },
+  ],
+} as const satisfies ChoiceInputConf;
+
 export const trapCommentAttr = {
   id: 'comment',
   type: 'textInput',
   title: 'Notes',
   appearance: 'multiline',
 } as const satisfies TextInputConf;
+
+export const beetleSizeAttr = {
+  id: 'beetleSize', // TODO: Set up a warehouse occurrence attribute and choice terms.
+  type: 'choiceInput',
+  title: 'Beetle size',
+  appearance: 'button',
+  prefix: <IonIcon icon={icon} className="size-6" />,
+  choices: [
+    { title: 'Small (<5 mm)', dataName: 'small' },
+    { title: 'Medium (5–10 mm)', dataName: 'medium' },
+    { title: 'Large (>10 mm)', dataName: 'large' },
+  ],
+} as const satisfies ChoiceInputConf;
+
+export const beetleMeasuredLengthAttr = {
+  id: 'beetleMeasuredLength', // TODO: Set up a warehouse occurrence attribute in mm.
+  type: 'numberInput',
+  title: 'Measured length (optional)',
+  prefix: <IonIcon icon={resizeOutline} className="size-6" />,
+  placeholder: 'mm',
+} as const satisfies NumberInputConf;
 
 export const occurrenceCommentAttr = {
   id: 'comment',
@@ -251,6 +148,8 @@ export const occurrenceCommentAttr = {
   appearance: 'multiline',
   prefix: <IonIcon src={clipboardOutline} className="size-6" />,
 } as const satisfies TextInputConf;
+
+const missingBeetleSpecies = 'Select a species for this beetle.';
 
 const beetleSiteSchema = z.object({
   locationId: z
@@ -320,16 +219,25 @@ const survey: Survey = {
       }).error,
 
     occ: {
-      attrs: {},
+      attrs: {
+        taxon: {
+          remote: {
+            id: 'taxa_taxon_list_id',
+            values: (taxon: Taxon) => taxon.warehouseId,
+          },
+        },
+      },
 
       verify: attrs =>
         object({
-          taxon: z
-            .object({})
-            .nullable()
-            .refine(val => val !== null, {
-              message: 'Beetle has not been identified',
-            }),
+          taxon: z.object(
+            {
+              warehouseId: z
+                .int({ error: missingBeetleSpecies })
+                .positive(missingBeetleSpecies),
+            },
+            { error: missingBeetleSpecies }
+          ),
         }).safeParse(attrs).error,
 
       create({ photo }) {

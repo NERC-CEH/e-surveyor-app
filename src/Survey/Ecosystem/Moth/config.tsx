@@ -20,7 +20,7 @@ import {
 } from 'Survey/common/config';
 
 export const noMothsCaughtBlock = {
-  id: 'nothingCaught',
+  id: 'nothingCaught', // TODO: Set up a warehouse sample attribute for empty traps.
   type: 'yesNoInput',
   appearance: 'toggle',
   title: 'No moths caught',

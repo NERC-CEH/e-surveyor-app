@@ -1,12 +1,10 @@
 import { useContext } from 'react';
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router-dom';
-import { Page, Header, useSample, useToast } from '@flumens';
+import { Page, Header, useSample } from '@flumens';
 import { NavContext } from '@ionic/react';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
-import appModel from 'models/app';
-import Sample, { useValidateCheck } from 'models/sample';
-import { useUserStatusCheck } from 'models/user';
+import type Sample from 'models/sample';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
 import RepeatSurveyCard, {
   canChooseRepeatVisit,
@@ -14,7 +12,7 @@ import RepeatSurveyCard, {
   getLastVisit,
 } from 'Survey/common/Components/RepeatSurveyCard';
 import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
-import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
+import useFinishSurveyWithReport from 'Survey/common/useFinishSurveyWithReport';
 import Main from './Main';
 
 const Controller = () => {
@@ -24,10 +22,7 @@ const Controller = () => {
   const { url } = useRouteMatch();
   const { navigate } = useContext(NavContext);
   const { isScrolled } = useHeaderScroll();
-  const toast = useToast();
-  const checkUserStatus = useUserStatusCheck();
-  const checkSampleStatus = useValidateCheck(sample);
-  const showUploadSurveyConfirmation = useUploadSurveyConfirmation();
+  const onFinish = useFinishSurveyWithReport(sample, `${url}/report`);
 
   const lastVisit = getLastVisit(sample);
 
@@ -54,25 +49,6 @@ const Controller = () => {
     />
   );
 
-  const onFinish = async () => {
-    if (!checkSampleStatus()) return;
-
-    sample.metadata.saved = true;
-    await sample.save();
-
-    appModel.data['draftId:beetle'] = '';
-    navigate('/home/surveys', 'root');
-  };
-
-  const onUpload = async () => {
-    if (!(await checkUserStatus())) return;
-    if (!checkSampleStatus()) return;
-    if (!(await showUploadSurveyConfirmation())) return;
-    if (!(await sample.syncRemote(toast.error))) return;
-
-    navigate('/home/surveys', 'root');
-  };
-
   const onAddTrap = async () => {
     const trap = sample.getSurvey().smp!.create!({});
     sample.samples.push(trap);
@@ -87,12 +63,12 @@ const Controller = () => {
     await trap.destroy();
   };
 
-  const finishButton = !sample.isDisabled && !sample.isSynchronising && (
+  const finishButton = !sample.isSynchronising && (
     <HeaderButton
-      onClick={sample.metadata.saved ? onUpload : onFinish}
-      isInvalid={!!sample.validateRemote()}
+      onClick={onFinish}
+      isInvalid={!sample.isUploaded && !!sample.validateRemote()}
     >
-      {sample.metadata.saved ? 'Upload' : 'Finish'}
+      {sample.isUploaded ? 'Report' : 'Finish'}
     </HeaderButton>
   );
 

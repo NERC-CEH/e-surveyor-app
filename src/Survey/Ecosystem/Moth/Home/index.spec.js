@@ -1,18 +1,16 @@
 import { createElement } from 'react';
 import { observable } from 'mobx';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Header, useSample, useToast } from '@flumens';
+import { Header, useAlert, useSample, useToast } from '@flumens';
 import { NavContext } from '@ionic/react';
 import appModel from 'models/app';
 import samples from 'models/collections/samples';
 import { useValidateCheck } from 'models/sample';
 import { useUserStatusCheck } from 'models/user';
-import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
 import Controller from '.';
 import Main from './Main';
 
 jest.mock('./Main', () => jest.fn(() => null));
-jest.mock('../config', () => ({ name: 'moth' }));
 jest.mock('models/app', () => ({ data: {} }));
 jest.mock('models/collections/samples', () =>
   Object.assign([], {
@@ -28,13 +26,13 @@ jest.mock(
   'Survey/common/Components/RepeatSurveyCard/LastVisitModal',
   () => () => null
 );
-jest.mock('Survey/common/useUploadSurveyConfirmation', () => jest.fn());
 jest.mock('react-router', () => ({
   useRouteMatch: () => ({ url: '/moth/sample' }),
 }));
 jest.mock('@flumens', () => ({
   Page: ({ children }) => children,
   Header: jest.fn(() => null),
+  useAlert: jest.fn(),
   useSample: jest.fn(),
   useToast: jest.fn(),
   toISOTimezoneString: date => date.toISOString(),
@@ -44,7 +42,7 @@ const navigate = jest.fn();
 const errorToast = jest.fn();
 const checkSampleStatus = jest.fn();
 const checkUserStatus = jest.fn();
-const confirmUpload = jest.fn();
+const alert = jest.fn();
 let sample;
 
 const renderHome = () => {
@@ -66,24 +64,29 @@ beforeEach(() => {
   jest.clearAllMocks();
   samples.length = 0;
   sample = {
+    cid: 'sample',
     data: {},
     metadata: {},
+    getSurvey: () => ({ name: 'moth' }),
     isUploaded: false,
     isSynchronising: false,
     validateRemote: () => null,
     cleanUp: jest.fn(),
     save: jest.fn().mockResolvedValue(),
-    syncRemote: jest.fn().mockResolvedValue(true),
+    syncRemote: jest.fn(async () => {
+      sample.isUploaded = true;
+      return true;
+    }),
   };
   appModel.data['draftId:moth'] = 'sample';
   checkSampleStatus.mockReturnValue(true);
   checkUserStatus.mockResolvedValue(true);
-  confirmUpload.mockResolvedValue(true);
+  alert.mockImplementation(({ buttons }) => buttons[1].handler());
+  useAlert.mockReturnValue(alert);
   useSample.mockReturnValue({ sample });
   useToast.mockReturnValue({ error: errorToast });
   useValidateCheck.mockReturnValue(checkSampleStatus);
   useUserStatusCheck.mockReturnValue(checkUserStatus);
-  useUploadSurveyConfirmation.mockReturnValue(confirmUpload);
 });
 
 describe('moth Finish uploads before the report', () => {
@@ -108,15 +111,18 @@ describe('moth Finish uploads before the report', () => {
 
     // Then
     expect(button.props.children).toBe('Finish');
-    expect(confirmUpload).toHaveBeenCalledTimes(1);
+    expect(alert).toHaveBeenCalledWith(
+      expect.objectContaining({ header: 'Upload your survey?' })
+    );
     expect(sample.save).toHaveBeenCalledTimes(1);
     expect(sample.syncRemote).toHaveBeenCalledWith(errorToast);
     expect(sample.metadata.saved).toBe(true);
     expect(sample.data.surveyEndTime).toEqual(expect.any(String));
     expect(navigate).not.toHaveBeenCalled();
-    expect(appModel.data['draftId:moth']).toBe('sample');
+    expect(appModel.data['draftId:moth']).toBe('');
 
     // When
+    sample.isUploaded = true;
     completeUpload(true);
     await finishing;
 
@@ -125,35 +131,55 @@ describe('moth Finish uploads before the report', () => {
     expect(appModel.data['draftId:moth']).toBe('');
   });
 
-  it.each(['invalid', 'offline or unauthenticated', 'cancelled'])(
-    'does not save or upload when %s',
-    async condition => {
-      // Given
+  it('does not save or prompt when the survey is invalid', async () => {
+    // Given
+    checkSampleStatus.mockReturnValue(false);
+    const button = renderFinishButton();
 
-      if (condition === 'invalid') {
-        checkSampleStatus.mockReturnValue(false);
-      }
+    // When
+    await button.props.onClick();
 
-      if (condition === 'offline or unauthenticated') {
-        checkUserStatus.mockResolvedValue(false);
-      }
+    // Then
+    expect(alert).not.toHaveBeenCalled();
+    expect(sample.save).not.toHaveBeenCalled();
+    expect(sample.syncRemote).not.toHaveBeenCalled();
+  });
 
-      if (condition === 'cancelled') {
-        confirmUpload.mockResolvedValue(false);
-      }
+  it('saves to pending without checking account status when choosing Not yet', async () => {
+    // Given
+    alert.mockImplementation(({ buttons }) => buttons[0].handler());
+    const button = renderFinishButton();
 
-      const button = renderFinishButton();
+    // When
+    await button.props.onClick();
 
-      // When
-      await button.props.onClick();
+    // Then
+    expect(alert.mock.lastCall[0].buttons[0].text).toBe('Not yet');
+    expect(sample.metadata.saved).toBe(true);
+    expect(sample.save).toHaveBeenCalledTimes(1);
+    expect(checkUserStatus).not.toHaveBeenCalled();
+    expect(sample.syncRemote).not.toHaveBeenCalled();
+    expect(appModel.data['draftId:moth']).toBe('');
+    expect(navigate).toHaveBeenCalledWith(
+      '/home/surveys?segment=pending',
+      'root'
+    );
+  });
 
-      // Then
-      expect(sample.save).not.toHaveBeenCalled();
-      expect(sample.syncRemote).not.toHaveBeenCalled();
-      expect(navigate).not.toHaveBeenCalled();
-      expect(appModel.data['draftId:moth']).toBe('sample');
-    }
-  );
+  it('keeps the survey saved if the user cannot upload', async () => {
+    // Given
+    checkUserStatus.mockResolvedValue(false);
+    const button = renderFinishButton();
+
+    // When
+    await button.props.onClick();
+
+    // Then
+    expect(sample.metadata.saved).toBe(true);
+    expect(sample.save).toHaveBeenCalledTimes(1);
+    expect(sample.syncRemote).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
 
   it('keeps a failed upload available to retry without opening the report', async () => {
     // Given
@@ -166,16 +192,33 @@ describe('moth Finish uploads before the report', () => {
 
     // Then
     expect(navigate).not.toHaveBeenCalled();
-    expect(appModel.data['draftId:moth']).toBe('sample');
+    expect(appModel.data['draftId:moth']).toBe('');
     expect(renderFinishButton().props.children).toBe('Finish');
 
     // When
-    sample.syncRemote.mockResolvedValue(true);
+    sample.syncRemote.mockImplementation(async () => {
+      sample.isUploaded = true;
+      return true;
+    });
     await renderFinishButton().props.onClick();
 
     // Then
     expect(sample.data.surveyEndTime).toBe(endTime);
     expect(navigate).toHaveBeenCalledWith('/moth/sample/report');
+  });
+
+  it('does not open a report if sync returns without marking the survey uploaded', async () => {
+    // Given
+    sample.syncRemote.mockResolvedValue(true);
+    const button = renderFinishButton();
+
+    // When
+    await button.props.onClick();
+
+    // Then
+    expect(sample.metadata.saved).toBe(true);
+    expect(sample.syncRemote).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('reports save errors without uploading or opening the report', async () => {
@@ -203,7 +246,7 @@ describe('moth Finish uploads before the report', () => {
 
     // Then
     expect(button.props.children).toBe('Report');
-    expect(confirmUpload).not.toHaveBeenCalled();
+    expect(alert).not.toHaveBeenCalled();
     expect(sample.syncRemote).not.toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith('/moth/sample/report');
   });
