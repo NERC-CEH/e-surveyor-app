@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { observer } from 'mobx-react';
 import { bookOutline, openOutline, playCircleOutline } from 'ionicons/icons';
-import { Block, Button, Main, MenuAttrItemFromModel } from '@flumens';
+import { Block, Button, Main } from '@flumens';
 import { IonIcon } from '@ionic/react';
 import beetleIcon from 'common/images/beetle.svg';
 import Sample from 'models/sample';
@@ -10,7 +10,6 @@ import BeetleGuide from '../common/BeetleGuide';
 import {
   fieldNameAttr,
   farmNameAttr,
-  trapDaysAttr,
   fieldCropAttr,
   fieldCropOtherValue,
   fieldCropOtherAttr,
@@ -87,10 +86,8 @@ const MainComponent = ({ sample, repeatVisit }: Props) => {
 
           <div className="rounded-list">
             <div className="list-divider">Details</div>
-            <MenuAttrItemFromModel attr="date" model={sample} lines="full" />
             <Block block={farmNameAttr} {...recordAttrs} />
             <Block block={SBIAttr} {...recordAttrs} />
-            <Block block={trapDaysAttr} {...recordAttrs} />
           </div>
 
           <div className="rounded-list">

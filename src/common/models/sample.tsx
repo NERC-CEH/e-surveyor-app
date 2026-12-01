@@ -18,6 +18,7 @@ import beetleSurveyConfig, {
   fieldCropAttr,
   fieldNonCropHabitatsAttr,
   fieldTillageAttr,
+  trapDaysAttr,
 } from 'Survey/Ecosystem/Beetle/config';
 import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
 import pointSurveyConfig from 'Survey/Habitat/Free/config';
@@ -50,6 +51,7 @@ type Metadata = SampleMetadata & {
    */
   saved?: boolean;
   repeatVisitChosen?: boolean;
+  nothingCaught?: boolean;
   /**
    * If the sample has basic top-level details entered.
    * Doesn't mean the details aren't changed and are valid though.
@@ -77,6 +79,7 @@ export type Data = SampleData & {
   location?: (Partial<Location> & Record<string, unknown>) | null;
 
   // beetle survey
+  [trapDaysAttr.id]?: number | null;
   [fieldTillageAttr.id]?: string;
   [fieldNonCropHabitatsAttr.id]?: ChoiceValues<
     typeof fieldNonCropHabitatsAttr.choices
@@ -337,6 +340,10 @@ export default class Sample extends SampleModel<Data, Metadata> {
       onError?.(error);
       return false;
     }
+  }
+
+  async saveRemote() {
+    // todo: remove
   }
 
   isPersistent() {

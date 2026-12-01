@@ -1,11 +1,12 @@
 import { chatboxOutline } from 'ionicons/icons';
-import { array, number, object, string, unknown } from 'zod';
+import { array, literal, number, object, string, unknown } from 'zod';
 import {
   dateFormat,
   dateFormatISO,
   updateModelLocation,
   type SampleSubmission,
 } from '@flumens';
+import type { YesNoInputConf } from '@flumens/tailwind/dist/Survey';
 import icon from 'common/images/moth-icon.svg';
 import appModel from 'common/models/app';
 import Sample from 'common/models/sample';
@@ -17,6 +18,15 @@ import {
   attachClassifierResults,
   occurrenceAbundanceAttr,
 } from 'Survey/common/config';
+
+export const noMothsCaughtBlock = {
+  id: 'nothingCaught',
+  type: 'yesNoInput',
+  appearance: 'toggle',
+  title: 'No moths caught',
+  description:
+    "An empty trap is still a result. Tick this so it's recorded as zero.",
+} as const satisfies YesNoInputConf;
 
 const commentAttr = {
   menuProps: { icon: chatboxOutline, skipValueTranslation: true },
@@ -116,11 +126,23 @@ const survey: Survey = {
       return trap;
     },
 
-    verify: attrs =>
+    verify: (attrs, trap) =>
       object({
-        date: string({ error: 'Date is missing.' }).min(1, 'Date is missing.'),
-        location: locationSchema.nullish(),
-      }).safeParse(attrs).error,
+        date: string({ error: 'Date is missing.' })
+          .min(1, 'Date is missing.')
+          .refine(
+            date => !date || Number.isFinite(Date.parse(date)),
+            'Enter a valid date.'
+          ),
+        location: locationSchema,
+        catchRecorded: literal(true, {
+          error: 'Add moth records or select “No moths caught”.',
+        }),
+      }).safeParse({
+        ...attrs,
+        catchRecorded:
+          trap.occurrences.length > 0 || trap.metadata.nothingCaught,
+      }).error,
   },
 
   verify: (attrs, sample) => {

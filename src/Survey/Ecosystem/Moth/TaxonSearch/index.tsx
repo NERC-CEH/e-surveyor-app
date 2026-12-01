@@ -29,6 +29,7 @@ const MothTaxonSearch = () => {
         occurrence.data.taxon = taxon;
       } else {
         const newOccurrence = sample.getSurvey().occ!.create!({ taxon });
+        sample.metadata.nothingCaught = false;
         sample.occurrences.push(newOccurrence);
       }
 

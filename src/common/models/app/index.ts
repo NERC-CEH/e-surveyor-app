@@ -34,6 +34,7 @@ export type Data = {
   showWiFiSettingTip: boolean;
   showSoilDataSharingTip: boolean;
   showMothSpeciesListTip: boolean;
+  showBeetlePhotoTip: boolean;
   use10stepsForCommonStandard: boolean;
   useAutoIDWhenBackOnline: boolean;
   showTermsUpdatedMessage: boolean;
@@ -64,6 +65,7 @@ const defaults: Data = {
   showSurveysDeleteTip: true,
   showFirstPhotoTip: true,
   showMothSpeciesListTip: true,
+  showBeetlePhotoTip: true,
   showTermsUpdatedMessage: true,
   showFirstLowScorePhotoTip: true,
   showWiFiSettingTip: true,

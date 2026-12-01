@@ -30,7 +30,6 @@ const routes = [
   [`${baseURL}/:smpId/:attr`, withSample(AttrPageFromRoute)],
   [`${baseURL}/:smpId/location`, Locations],
   [`${baseURL}/:smpId/traps`, Traps],
-  [`${baseURL}/:smpId/traps/date`, withSample(AttrPageFromRoute)],
   [
     `${baseURL}/:smpId/traps/${fieldNonCropHabitatsAttr.id}`,
     FieldNonCropHabitatsPage,

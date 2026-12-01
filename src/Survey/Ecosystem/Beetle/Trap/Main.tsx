@@ -15,9 +15,15 @@ import Occurrence from 'models/occurrence';
 import Sample from 'models/sample';
 import SinglePhotoPicker from 'Components/PhotoPickers/SinglePhotoPicker';
 import GridRefValue from 'Survey/common/Components/GridRefValue';
+import MenuDateAttr from 'Survey/common/Components/MenuDateAttr';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
 import BeetleGuide from '../common/BeetleGuide';
-import { trapCommentAttr, trapMarginAttr } from '../config';
+import {
+  noBeetlesCaughtBlock,
+  trapCommentAttr,
+  trapDaysAttr,
+  trapMarginAttr,
+} from '../config';
 import './styles.scss';
 
 type Props = {
@@ -69,18 +75,47 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
                 routerLink={`${url}/map`}
                 value={prettyGridRef}
                 icon={locationOutline}
-                label="Location"
+                label="Trap Location"
                 skipValueTranslation
                 disabled={isDisabled}
                 lines="full"
               />
 
+              <MenuDateAttr
+                label="Date put out"
+                value={subSample.data.date}
+                isDisabled={isDisabled}
+                onChange={value => {
+                  subSample.data.date = value;
+                  subSample.save();
+                }}
+              />
+              <Block
+                block={trapDaysAttr}
+                {...recordAttrs}
+                onChange={(value: number | null) => {
+                  subSample.data[trapDaysAttr.id] = value;
+                  subSample.save();
+                }}
+              />
               <Block block={trapMarginAttr} {...recordAttrs} />
+              {!subSample.occurrences.length &&
+                (!isDisabled || subSample.metadata.nothingCaught) && (
+                  <Block
+                    block={noBeetlesCaughtBlock}
+                    record={subSample.metadata}
+                    isDisabled={isDisabled}
+                    onChange={(checked: boolean) => {
+                      subSample.metadata.nothingCaught = checked;
+                      subSample.save();
+                    }}
+                  />
+                )}
               <Block block={trapCommentAttr} {...recordAttrs} />
             </div>
           </div>
 
-          {!isDisabled && (
+          {!isDisabled && !subSample.metadata.nothingCaught && (
             <Button
               onPress={onAddNewSpecies}
               color="secondary"
@@ -91,12 +126,20 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
             </Button>
           )}
 
-          {!subSample.occurrences.length && (
-            <InfoBackgroundMessage className="mt-4">
-              Your species list is empty. <br /> Tap the orange species button
-              to add your first beetle.
+          {!isDisabled && (
+            <InfoBackgroundMessage name="showBeetlePhotoTip" className="mt-4">
+              Take one photo per beetle. Each one is kept as its own record with
+              its own size; they're only combined by species in the report.
             </InfoBackgroundMessage>
           )}
+
+          {!subSample.occurrences.length &&
+            !subSample.metadata.nothingCaught && (
+              <InfoBackgroundMessage className="mt-4">
+                Your species list is empty. <br /> Tap the orange species button
+                to add your first beetle.
+              </InfoBackgroundMessage>
+            )}
 
           {!!subSample.occurrences.length && (
             <div className="flex flex-col gap-5">

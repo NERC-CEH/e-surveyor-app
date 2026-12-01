@@ -21,6 +21,7 @@ import Sample from 'common/models/sample';
 import {
   Survey,
   dateAttr,
+  locationAttr,
   locationSchema,
   occurrenceAbundanceAttr,
 } from 'Survey/common/config';
@@ -205,6 +206,16 @@ export const beetleSpecies: ExtendedOption[] = [
     value: '617418',
   },
 ].map(addLabels);
+
+export const noBeetlesCaughtBlock = {
+  id: 'nothingCaught',
+  type: 'yesNoInput',
+  appearance: 'toggle',
+  title: 'No beetles caught',
+  description:
+    "An empty trap is still a result. Tick this so it's recorded as zero.",
+  prefix: <IonIcon icon={icon} className="size-6" />,
+} as const satisfies YesNoInputConf;
 
 export const trapDaysAttr = {
   id: 'smpAttr:1778',
@@ -444,7 +455,6 @@ const survey: Survey = {
   attrs: {
     date: dateAttr,
     // farm: farmAttr,
-    // trapDays: trapDaysAttr,
     // fieldName: fieldNameAttr,
     // fieldMargins: fieldMarginsAttr,
     // fieldCrop: fieldCropAttr,
@@ -463,18 +473,17 @@ const survey: Survey = {
 
   smp: {
     attrs: {
-      // date: dateAttr,
-      // location: locationAttr,
+      date: dateAttr,
+      location: locationAttr,
       // margin: marginAttr,
     },
 
-    create({ photo, surveySample, location }) {
+    create({ photo, location }) {
       const sample = new Sample({
         data: {
           surveyId: survey.id,
           sampleMethodId: 24, // Pitfall trap
           enteredSrefSystem: 4326,
-          [dateAttr.id]: surveySample!.data[dateAttr.id],
           [trapMarginAttr.id]: edgeMarginValue,
           location: location ? { ...location } : location,
         },
@@ -492,8 +501,26 @@ const survey: Survey = {
       return sample;
     },
 
-    verify: attrs =>
-      object({ location: locationSchema }).safeParse(attrs).error,
+    verify: (attrs, trap) =>
+      object({
+        location: locationSchema,
+        [dateAttr.id]: z
+          .string({ error: 'Date put out is missing.' })
+          .refine(
+            date => Number.isFinite(Date.parse(date)),
+            'Enter a valid date put out.'
+          ),
+        [trapDaysAttr.id]: z
+          .int({ error: 'Enter the trapping period in whole days.' })
+          .min(1, 'Trapping period must be at least one day.'),
+        catchRecorded: z.literal(true, {
+          error: 'Add beetle records or select “No beetles caught”.',
+        }),
+      }).safeParse({
+        ...attrs,
+        catchRecorded:
+          trap.occurrences.length > 0 || trap.metadata.nothingCaught,
+      }).error,
 
     occ: {
       attrs: {},
@@ -532,7 +559,6 @@ const survey: Survey = {
         sampleMethodId: 2424, // Parent sample
         training: appModel.data.useTraining,
         [dateAttr.id]: new Date().toISOString(),
-        [trapDaysAttr.id]: 1,
       },
     });
   },

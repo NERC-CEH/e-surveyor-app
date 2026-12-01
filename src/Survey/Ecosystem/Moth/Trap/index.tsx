@@ -48,6 +48,7 @@ const TrapController = () => {
 
     images.forEach((photo: Media) => {
       const newOccurrence = surveyConfig.occ!.create!({ photo });
+      sample.metadata.nothingCaught = false;
       sample.occurrences.push(newOccurrence);
       sample.save();
 

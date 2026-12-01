@@ -4,6 +4,7 @@ import { cameraOutline, locationOutline } from 'ionicons/icons';
 import { useRouteMatch } from 'react-router';
 import {
   Main,
+  Block,
   Button,
   MenuAttrItem,
   MenuAttrItemFromModel,
@@ -20,6 +21,7 @@ import MenuDateAttr from 'Survey/common/Components/MenuDateAttr';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
 import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
+import { noMothsCaughtBlock } from '../config';
 
 type Props = {
   sample: Sample;
@@ -66,7 +68,7 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
           <MenuAttrItem
             routerLink={`${url}/location`}
             icon={locationOutline}
-            label="Location"
+            label="Trap Location"
             value={<GridRefValue sample={sample} />}
             skipValueTranslation
             disabled={isDisabled}
@@ -82,6 +84,7 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
             value={sample.data.date}
             onChange={value => {
               sample.data.date = value;
+              sample.save();
             }}
           />
           {!sample.data.date && (
@@ -97,10 +100,21 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
             disabled={isDisabled}
             lines="none"
           />
+          {!hasSpecies && (!isDisabled || sample.metadata.nothingCaught) && (
+            <Block
+              block={noMothsCaughtBlock}
+              record={sample.metadata}
+              isDisabled={isDisabled}
+              onChange={(checked: boolean) => {
+                sample.metadata.nothingCaught = checked;
+                sample.save();
+              }}
+            />
+          )}
         </div>
       </div>
 
-      {!isDisabled && (
+      {!isDisabled && !sample.metadata.nothingCaught && (
         <Button
           color="secondary"
           prefix={<IonIcon src={cameraOutline} className="size-5" />}
@@ -112,7 +126,7 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
         </Button>
       )}
 
-      {!hasSpecies && (
+      {!hasSpecies && !sample.metadata.nothingCaught && (
         <InfoBackgroundMessage>
           Your species list is empty. <br /> Tap Add species to take a photo of
           a moth for the AI to identify, or long press to search for a species.

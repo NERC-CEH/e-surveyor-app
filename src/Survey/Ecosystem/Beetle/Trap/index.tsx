@@ -78,6 +78,7 @@ const TrapController = () => {
       const survey = subSample.parent!.getSurvey();
       const newOccurrence = survey.smp!.occ!.create!({ photo: mediaModel });
 
+      subSample.metadata.nothingCaught = false;
       subSample.occurrences.push(newOccurrence);
       subSample.save();
 
