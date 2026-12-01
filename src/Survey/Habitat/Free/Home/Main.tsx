@@ -204,8 +204,8 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
 
       {!sample.samples.length && (
         <InfoBackgroundMessage>
-          Your species list is empty. <br /> Hold down the orange species button
-          to list plant species yourself, or tap to take a photo for the AI to
+          Your species list is empty. <br /> Hold down the Add species button to
+          list plant species yourself, or tap to take a photo for the AI to
           identify.
         </InfoBackgroundMessage>
       )}
