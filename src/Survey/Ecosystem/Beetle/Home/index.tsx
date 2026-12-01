@@ -1,29 +1,33 @@
-import { useContext, useMemo } from 'react';
+import { useContext } from 'react';
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router-dom';
-import { Page, Header, useAlert, TailwindContext, useSample } from '@flumens';
+import { Page, Header, useSample, useToast } from '@flumens';
 import { NavContext } from '@ionic/react';
-import Sample from 'models/sample';
+import useHeaderScroll from 'common/helpers/useHeaderScroll';
+import appModel from 'models/app';
+import Sample, { useValidateCheck } from 'models/sample';
+import { useUserStatusCheck } from 'models/user';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
 import RepeatSurveyCard, {
   canChooseRepeatVisit,
   copyVisitLocations,
   getLastVisit,
 } from 'Survey/common/Components/RepeatSurveyCard';
-import { beetleSiteSchema } from '../config';
+import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
+import useUploadSurveyConfirmation from 'Survey/common/useUploadSurveyConfirmation';
 import Main from './Main';
 
 const Controller = () => {
   const { sample } = useSample<Sample>();
   if (!sample) throw new Error('Sample is missing');
 
-  const match = useRouteMatch();
+  const { url } = useRouteMatch();
   const { navigate } = useContext(NavContext);
-
-  const alert = useAlert();
-
-  const { isDisabled } = sample;
-  const isInvalid = !beetleSiteSchema.safeParse(sample.data).success;
+  const { isScrolled } = useHeaderScroll();
+  const toast = useToast();
+  const checkUserStatus = useUserStatusCheck();
+  const checkSampleStatus = useValidateCheck(sample);
+  const showUploadSurveyConfirmation = useUploadSurveyConfirmation();
 
   const lastVisit = getLastVisit(sample);
 
@@ -50,41 +54,62 @@ const Controller = () => {
     />
   );
 
-  const onDone = () => {
-    if (isInvalid) {
-      alert({
-        header: 'Missing',
-        message: 'Please select a site before continuing.',
-        buttons: [{ text: 'Got it', role: 'cancel' }],
-      });
+  const onFinish = async () => {
+    if (!checkSampleStatus()) return;
 
-      return;
-    }
+    sample.metadata.saved = true;
+    await sample.save();
 
-    sample.metadata.completedDetails = true;
-    sample.save();
-
-    navigate(`${match.url}/traps`);
+    appModel.data['draftId:beetle'] = '';
+    navigate('/home/surveys', 'root');
   };
 
-  const doneButton = !repeatVisit && (
-    <HeaderButton onClick={onDone} isInvalid={isInvalid}>
-      Next
-    </HeaderButton>
-  );
+  const onUpload = async () => {
+    if (!(await checkUserStatus())) return;
+    if (!checkSampleStatus()) return;
+    if (!(await showUploadSurveyConfirmation())) return;
+    if (!(await sample.syncRemote(toast.error))) return;
 
-  const origContext = useContext(TailwindContext);
-  const tailwindContext = useMemo(
-    () => ({ ...origContext, isDisabled }),
-    [origContext, isDisabled]
+    navigate('/home/surveys', 'root');
+  };
+
+  const onAddTrap = async () => {
+    const trap = sample.getSurvey().smp!.create!({});
+    sample.samples.push(trap);
+    await sample.save();
+
+    navigate(`${url}/trap/${trap.cid}`);
+  };
+
+  const onTrapDelete = async (trap: Sample) => {
+    if (sample.isDisabled) return;
+
+    await trap.destroy();
+  };
+
+  const finishButton = !sample.isDisabled && !sample.isSynchronising && (
+    <HeaderButton
+      onClick={sample.metadata.saved ? onUpload : onFinish}
+      isInvalid={!!sample.validateRemote()}
+    >
+      {sample.metadata.saved ? 'Upload' : 'Finish'}
+    </HeaderButton>
   );
 
   return (
     <Page id="beetle-details" className="theme-ecosystem">
-      <Header title="Survey details" rightSlot={doneButton} />
-      <TailwindContext.Provider value={tailwindContext}>
-        <Main sample={sample} repeatVisit={repeatVisit} />
-      </TailwindContext.Provider>
+      <Header
+        title="Ground beetles"
+        className={`stars-background-header ${isScrolled ? 'header-scrolled' : ''}`}
+        rightSlot={finishButton}
+        subheader={!!sample.data.training && <TrainingModeBanner />}
+      />
+      <Main
+        sample={sample}
+        repeatVisit={repeatVisit}
+        onAddTrap={onAddTrap}
+        onTrapDelete={onTrapDelete}
+      />
     </Page>
   );
 };

@@ -1,6 +1,5 @@
 import { Route } from 'react-router-dom';
-import { AttrPage, useSample, withSample } from '@flumens';
-import Sample from 'models/sample';
+import { AttrPage, withSample } from '@flumens';
 import Locations from 'Components/Locations';
 import ModelLocationMap from 'Survey/common/Components/ModelLocationMap';
 import StartNewSurvey from 'Survey/common/Components/StartNewSurvey';
@@ -8,49 +7,24 @@ import EditSpecies from './EditSpecies';
 import Home from './Home';
 import Occurrence from './Occurrence';
 import Trap from './Trap';
-import Traps from './Traps';
-import survey, { fieldNonCropHabitatsAttr } from './config';
+import survey from './config';
 
 const { baseURL } = survey;
 
 const { AttrPageFromRoute } = AttrPage;
 
-const FieldNonCropHabitatsPage = () => {
-  const { sample } = useSample<Sample>();
-  if (!sample) throw new Error('Sample is missing');
-
-  return (
-    <AttrPage.BlockPage record={sample.data} block={fieldNonCropHabitatsAttr} />
-  );
-};
-
 const routes = [
   [baseURL, StartNewSurvey.with(survey)],
   [`${baseURL}/:smpId`, Home],
-  [`${baseURL}/:smpId/:attr`, withSample(AttrPageFromRoute)],
   [`${baseURL}/:smpId/location`, Locations],
-  [`${baseURL}/:smpId/traps`, Traps],
+  [`${baseURL}/:smpId/trap/:subSmpId`, Trap],
+  [`${baseURL}/:smpId/trap/:subSmpId/map`, ModelLocationMap.SampleFromRoute],
+  [`${baseURL}/:smpId/trap/:subSmpId/:attr`, withSample(AttrPageFromRoute)],
+  [`${baseURL}/:smpId/trap/:subSmpId/occurrence/:occId`, Occurrence],
+  [`${baseURL}/:smpId/trap/:subSmpId/occurrence/:occId/species`, EditSpecies],
   [
-    `${baseURL}/:smpId/traps/${fieldNonCropHabitatsAttr.id}`,
-    FieldNonCropHabitatsPage,
-  ],
-  [`${baseURL}/:smpId/traps/trap/:subSmpId`, Trap],
-  [
-    `${baseURL}/:smpId/traps/trap/:subSmpId/:attr`,
+    `${baseURL}/:smpId/trap/:subSmpId/occurrence/:occId/:attr`,
     withSample(AttrPageFromRoute),
-  ],
-  [
-    `${baseURL}/:smpId/traps/trap/:subSmpId/map`,
-    ModelLocationMap.SampleFromRoute,
-  ],
-  [`${baseURL}/:smpId/traps/trap/:subSmpId/occurrence/:occId`, Occurrence],
-  [
-    `${baseURL}/:smpId/traps/trap/:subSmpId/occurrence/:occId/:attr`,
-    withSample(AttrPageFromRoute),
-  ],
-  [
-    `${baseURL}/:smpId/traps/trap/:subSmpId/occurrence/:occId/species`,
-    EditSpecies,
   ],
   // [`${baseURL}/:smpId/report`, Report],
 ] as const;

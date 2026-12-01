@@ -1,10 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  businessOutline,
-  clipboardOutline,
-  locationOutline,
-  timeOutline,
-} from 'ionicons/icons';
+import { clipboardOutline, locationOutline, timeOutline } from 'ionicons/icons';
 import { object, z } from 'zod';
 import { updateModelLocation } from '@flumens';
 import {
@@ -228,188 +223,6 @@ export const trapDaysAttr = {
   validation: { min: 1 },
 } as const satisfies NumberInputConf;
 
-export const SBIAttr = {
-  id: 'smpAttr:2018',
-  type: 'numberInput',
-  title: 'Single Business Identifier (SBI)',
-  prefix: <IonIcon src={businessOutline} className="size-6" />,
-} as const satisfies NumberInputConf;
-
-export const farmNameAttr = {
-  id: 'location_name',
-  type: 'textInput',
-  title: 'Farm name',
-  prefix: <IonIcon src={locationOutline} className="size-6" />,
-} as const satisfies TextInputConf;
-
-export const fieldNameAttr = {
-  id: 'smpAttr:1779',
-  type: 'textInput',
-  title: 'Name',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies TextInputConf;
-
-export const fieldMarginsAttr = {
-  id: 'smpAttr:1780',
-  type: 'choiceInput',
-  title: 'Margins',
-  appearance: 'button',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-  choices: [
-    { title: 'No margin', dataName: '0' },
-    { title: '2m', dataName: '2' },
-    { title: '6m', dataName: '6' },
-    { title: '12m', dataName: '12' },
-    { title: '18m', dataName: '18' },
-    { title: '24m', dataName: '24' },
-  ],
-} as const satisfies ChoiceInputConf;
-
-export const fieldCropOtherValue = '21826';
-
-export const fieldCropAttr = {
-  id: 'smpAttr:1781',
-  type: 'choiceInput',
-  title: 'Crop',
-  appearance: 'button',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-  choices: [
-    { title: 'Not Recorded', dataName: '' },
-    { title: 'Bare stubble/cultivated', dataName: '21825' },
-    { title: 'Barley (spring)', dataName: '21764' },
-    { title: 'Barley (winter)', dataName: '21765' },
-    { title: 'Cover crop', dataName: '21766' },
-    { title: 'Field beans (spring)', dataName: '21767' },
-    { title: 'Field beans (winter)', dataName: '21768' },
-    { title: 'Leafy vegetables', dataName: '21769' },
-    { title: 'Linseed', dataName: '21770' },
-    { title: 'Oats (spring)', dataName: '21771' },
-    { title: 'Oats (winter)', dataName: '21772' },
-    { title: 'Oilseed rape (spring)', dataName: '21773' },
-    { title: 'Oilseed rape (winter)', dataName: '21774' },
-    { title: 'Pasture/grassland', dataName: '21775' },
-    { title: 'Peas', dataName: '21776' },
-    { title: 'Root vegetables', dataName: '21777' },
-    { title: 'Sugar beet', dataName: '21778' },
-    { title: 'Wheat (spring)', dataName: '21779' },
-    { title: 'Wheat (winter)', dataName: '21780' },
-    { title: 'Other', dataName: fieldCropOtherValue },
-  ],
-} as const satisfies ChoiceInputConf;
-
-export const fieldCropOtherAttr = {
-  id: 'smpAttr:1789',
-  type: 'textInput',
-  title: 'Crop Other',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies TextInputConf;
-
-export const fieldTillageOtherValue = '21827';
-
-export const fieldTillageAttr = {
-  id: 'smpAttr:1782',
-  type: 'choiceInput',
-  title: 'Tillage',
-  appearance: 'button',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-  choices: [
-    { title: 'Not Recorded', dataName: '' },
-    { title: 'Zero tillage', dataName: '21781' },
-    { title: 'Shallow tillage', dataName: '21782' },
-    { title: 'Mouldboard plough', dataName: '21783' },
-    { title: 'Other', dataName: fieldTillageOtherValue },
-  ],
-} as const satisfies ChoiceInputConf;
-
-export const fieldTillageOtherAttr = {
-  id: 'smpAttr:1788',
-  type: 'textInput',
-  title: 'Tillage Other',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies TextInputConf;
-
-export const fieldNonCropHabitatsOtherValue = '21838';
-
-export const fieldNonCropHabitatsAttr = {
-  id: 'smpAttr:1793',
-  type: 'choiceInput',
-  title: 'Non-crop habitats',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-  container: 'page',
-  multiple: true,
-  choices: [
-    { title: 'Bird food/cover', dataName: '21833' },
-    { title: 'Beetle banks', dataName: '21834' },
-    { title: 'In-field strips', dataName: '21835' },
-    { title: 'Agroforestry', dataName: '21836' },
-    { title: 'Herbal/grass ley', dataName: '21837' },
-    { title: 'Other', dataName: fieldNonCropHabitatsOtherValue },
-  ],
-} as const satisfies ChoiceInputConf;
-
-export const fieldNonCropHabitatsOtherAttr = {
-  id: 'smpAttr:1794',
-  type: 'textInput',
-  title: 'Other non-crop habitat',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies TextInputConf;
-
-export const fieldMarginsHabitatAttr = {
-  id: 'smpAttr:1792',
-  type: 'choiceInput',
-  title: 'Margins Habitat',
-  appearance: 'button',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-  choices: [
-    { title: 'Not Recorded', dataName: '' },
-    { title: 'Arable margins sown with tussocky grasses', dataName: '21829' },
-    {
-      title: 'Arable margins sown with wild flowers or a pollen and nectar mix',
-      dataName: '21830',
-    },
-    {
-      title: 'Arable margins cultivated annually with an annual flora',
-      dataName: '21831',
-    },
-    { title: 'Game bird mix strips and corners', dataName: '21832' },
-  ],
-} as const satisfies ChoiceInputConf;
-
-export const fieldInsecticidesAttr = {
-  id: 'smpAttr:1783',
-  type: 'yesNoInput',
-  title: 'Insecticides used',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies YesNoInputConf;
-
-export const fieldHerbicidesAttr = {
-  id: 'smpAttr:1784',
-  type: 'yesNoInput',
-  title: 'Herbicides used',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies YesNoInputConf;
-
-export const fieldUndersowingAttr = {
-  id: 'smpAttr:1785',
-  type: 'yesNoInput',
-  title: 'Undersowing',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies YesNoInputConf;
-
-export const fieldCompanionCroppingAttr = {
-  id: 'smpAttr:1790',
-  type: 'yesNoInput',
-  title: 'Companion cropping',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies YesNoInputConf;
-
-export const fieldIntercroppingAttr = {
-  id: 'smpAttr:1791',
-  type: 'yesNoInput',
-  title: 'Intercropping',
-  prefix: <IonIcon src={clipboardOutline} className="size-6" />,
-} as const satisfies YesNoInputConf;
-
 const edgeMarginValue = '21784';
 export const trapMarginAttr = {
   id: 'smpAttr:1786',
@@ -439,7 +252,7 @@ export const occurrenceCommentAttr = {
   prefix: <IonIcon src={clipboardOutline} className="size-6" />,
 } as const satisfies TextInputConf;
 
-export const beetleSiteSchema = z.object({
+const beetleSiteSchema = z.object({
   locationId: z
     .string({ error: 'Site is missing.' })
     .min(1, 'Site is missing.'),
@@ -454,28 +267,12 @@ const survey: Survey = {
 
   attrs: {
     date: dateAttr,
-    // farm: farmAttr,
-    // fieldName: fieldNameAttr,
-    // fieldMargins: fieldMarginsAttr,
-    // fieldCrop: fieldCropAttr,
-    // fieldCropOther: fieldCropOtherAttr,
-    // fieldTillage: fieldTillageAttr,
-    // fieldTillageOther: fieldTillageOtherAttr,
-    // fieldNonCropHabitats: fieldNonCropHabitatsAttr,
-    // fieldNonCropHabitatsOther: fieldNonCropHabitatsOtherAttr,
-    // fieldMarginsHabitat: fieldMarginsHabitatAttr,
-    // fieldInsecticides: fieldInsecticidesAttr,
-    // fieldHerbicides: fieldHerbicidesAttr,
-    // fieldUndersowing: fieldUndersowingAttr,
-    // fieldCompanionCropping: fieldCompanionCroppingAttr,
-    // fieldIntercropping: fieldIntercroppingAttr,
   },
 
   smp: {
     attrs: {
       date: dateAttr,
       location: locationAttr,
-      // margin: marginAttr,
     },
 
     create({ photo, location }) {

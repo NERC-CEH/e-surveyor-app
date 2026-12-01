@@ -1,79 +1,77 @@
 import { useState, type ReactNode } from 'react';
 import { observer } from 'mobx-react';
-import { bookOutline, openOutline, playCircleOutline } from 'ionicons/icons';
-import { Block, Button, Main } from '@flumens';
-import { IonIcon } from '@ionic/react';
-import beetleIcon from 'common/images/beetle.svg';
-import Sample from 'models/sample';
-import LocationCard from 'Survey/common/Components/LocationCard';
-import BeetleGuide from '../common/BeetleGuide';
 import {
-  fieldNameAttr,
-  farmNameAttr,
-  fieldCropAttr,
-  fieldCropOtherValue,
-  fieldCropOtherAttr,
-  fieldMarginsAttr,
-  fieldMarginsHabitatAttr,
-  fieldTillageAttr,
-  fieldTillageOtherValue,
-  fieldTillageOtherAttr,
-  fieldNonCropHabitatsAttr,
-  fieldNonCropHabitatsOtherAttr,
-  fieldInsecticidesAttr,
-  fieldHerbicidesAttr,
-  fieldUndersowingAttr,
-  fieldCompanionCroppingAttr,
-  fieldIntercroppingAttr,
-  fieldNonCropHabitatsOtherValue,
-  SBIAttr,
-} from '../config';
+  addOutline,
+  bookOutline,
+  openOutline,
+  playCircleOutline,
+} from 'ionicons/icons';
+import { Button, Main } from '@flumens';
+import { IonIcon } from '@ionic/react';
+import useHeaderScroll from 'common/helpers/useHeaderScroll';
+import beetleIcon from 'common/images/beetle.svg';
+import { byDate } from 'models/collections/samples';
+import Sample from 'models/sample';
+import InfoBackgroundMessage from 'Components/InfoBackgroundMessage';
+import LocationCard from 'Survey/common/Components/LocationCard';
+import StarsBackground from 'Survey/common/Components/StarsBackground';
+import TrapListItem from 'Survey/common/Components/TrapListItem';
+import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
+import BeetleGuide from '../common/BeetleGuide';
 
 type Props = {
   sample: Sample;
   repeatVisit?: ReactNode;
+  onAddTrap: () => void;
+  onTrapDelete: (trap: Sample) => void;
 };
 
-const MainComponent = ({ sample, repeatVisit }: Props) => {
+const MainComponent = ({
+  sample,
+  repeatVisit,
+  onAddTrap,
+  onTrapDelete,
+}: Props) => {
   const [showGuide, setShowGuide] = useState(false);
+  const mainProps = useHeaderScroll();
 
   const { isDisabled } = sample;
-
-  const recordAttrs = {
-    record: sample.data,
-    isDisabled,
-  };
+  const traps = sample.samples.slice().sort(byDate);
 
   return (
     <>
-      <Main>
-        <div className="mx-auto my-5 flex max-w-2xl flex-col gap-1">
-          <Button
-            href="https://www.youtube.com/watch?v=UVC_VykDy2o"
-            prefix={<IonIcon icon={playCircleOutline} className="size-6" />}
-            suffix={<IonIcon icon={openOutline} />}
-            className="mx-3 text-left bg-white!"
-          >
-            Pitfall trap setup video
-          </Button>
-          <Button
-            href="https://www.rothamsted.ac.uk/sites/default/files/How%20to%20pitfall%20trap%20on%20your%20farm.pdf"
-            prefix={<IonIcon icon={bookOutline} className="size-6" />}
-            suffix={<IonIcon icon={openOutline} />}
-            className="mx-3 text-left bg-white!"
-          >
-            Guidance documents
-          </Button>
-          <Button
-            prefix={<IonIcon icon={beetleIcon} className="size-6" />}
-            className="mx-3 text-left"
-            onPress={() => setShowGuide(true)}
-          >
-            Carabid identification guide
-          </Button>
-        </div>
+      <Main {...mainProps} className="pb-ion-25">
+        <StarsBackground>
+          {isDisabled && <UploadedRecordInfoMessage />}
+        </StarsBackground>
 
-        <div className="m-2.5 list">
+        <div className="list">
+          <div className="card top p-0! overflow-hidden flex flex-col gap-1 bg-transparent!">
+            <Button
+              href="https://www.youtube.com/watch?v=UVC_VykDy2o"
+              prefix={<IonIcon icon={playCircleOutline} className="size-6" />}
+              suffix={<IonIcon icon={openOutline} />}
+              className="text-left bg-white!"
+            >
+              Pitfall trap setup video
+            </Button>
+            <Button
+              href="https://www.rothamsted.ac.uk/sites/default/files/How%20to%20pitfall%20trap%20on%20your%20farm.pdf"
+              prefix={<IonIcon icon={bookOutline} className="size-6" />}
+              suffix={<IonIcon icon={openOutline} />}
+              className="text-left bg-white!"
+            >
+              Guidance documents
+            </Button>
+            <Button
+              prefix={<IonIcon icon={beetleIcon} className="size-6" />}
+              className="text-left bg-white!"
+              onPress={() => setShowGuide(true)}
+            >
+              Carabid identification guide
+            </Button>
+          </div>
+
           <div className="rounded-list">
             <div className="list-divider p-2">Site</div>
             <LocationCard
@@ -84,39 +82,38 @@ const MainComponent = ({ sample, repeatVisit }: Props) => {
 
           {repeatVisit}
 
-          <div className="rounded-list">
-            <div className="list-divider">Details</div>
-            <Block block={farmNameAttr} {...recordAttrs} />
-            <Block block={SBIAttr} {...recordAttrs} />
-          </div>
+          {!repeatVisit && !isDisabled && (
+            <Button
+              onPress={onAddTrap}
+              color="secondary"
+              prefix={<IonIcon icon={addOutline} className="size-6" />}
+              className="bg-secondary-600 mx-auto mt-5"
+            >
+              Add trap
+            </Button>
+          )}
 
-          <div className="rounded-list">
-            <div className="list-divider">Field</div>
-            <Block block={fieldNameAttr} {...recordAttrs} />
-            <Block block={fieldCropAttr} {...recordAttrs} />
-            {sample.data[fieldCropAttr.id] === fieldCropOtherValue && (
-              <Block block={fieldCropOtherAttr} {...recordAttrs} />
-            )}
-            <Block block={fieldMarginsAttr} {...recordAttrs} />
-            <Block block={fieldMarginsHabitatAttr} {...recordAttrs} />
-            <Block block={fieldTillageAttr} {...recordAttrs} />
-            {sample.data[fieldTillageAttr.id] === fieldTillageOtherValue && (
-              <Block block={fieldTillageOtherAttr} {...recordAttrs} />
-            )}
+          {!!traps.length && (
+            <div className="rounded-list">
+              <div className="list-divider justify-between p-2">
+                <div>Traps</div>
+                <div>{traps.length}</div>
+              </div>
+              {traps.map(trap => (
+                <TrapListItem
+                  key={trap.cid}
+                  sample={trap}
+                  onTrapDelete={onTrapDelete}
+                />
+              ))}
+            </div>
+          )}
 
-            <Block block={fieldNonCropHabitatsAttr} {...recordAttrs} />
-            {sample.data[fieldNonCropHabitatsAttr.id]?.includes(
-              fieldNonCropHabitatsOtherValue
-            ) && (
-              <Block block={fieldNonCropHabitatsOtherAttr} {...recordAttrs} />
-            )}
-
-            <Block block={fieldInsecticidesAttr} {...recordAttrs} />
-            <Block block={fieldHerbicidesAttr} {...recordAttrs} />
-            <Block block={fieldUndersowingAttr} {...recordAttrs} />
-            <Block block={fieldCompanionCroppingAttr} {...recordAttrs} />
-            <Block block={fieldIntercroppingAttr} {...recordAttrs} />
-          </div>
+          {!repeatVisit && !traps.length && (
+            <InfoBackgroundMessage>
+              You have not added any traps yet.
+            </InfoBackgroundMessage>
+          )}
         </div>
       </Main>
 

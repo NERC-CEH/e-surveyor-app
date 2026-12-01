@@ -10,6 +10,7 @@ import { useRouteMatch } from 'react-router';
 import { Block, Button, Main, MenuAttrItem } from '@flumens';
 import { IonIcon, NavContext } from '@ionic/react';
 import InfoBackgroundMessage from 'common/Components/InfoBackgroundMessage';
+import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import beetleIcon from 'common/images/beetle.svg';
 import Occurrence from 'models/occurrence';
 import Sample from 'models/sample';
@@ -17,6 +18,8 @@ import SinglePhotoPicker from 'Components/PhotoPickers/SinglePhotoPicker';
 import GridRefValue from 'Survey/common/Components/GridRefValue';
 import MenuDateAttr from 'Survey/common/Components/MenuDateAttr';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
+import StarsBackground from 'Survey/common/Components/StarsBackground';
+import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
 import BeetleGuide from '../common/BeetleGuide';
 import {
   noBeetlesCaughtBlock,
@@ -36,6 +39,7 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
   const { url } = useRouteMatch();
   const { navigate } = useContext(NavContext);
   const [showGuide, setShowGuide] = useState(false);
+  const mainProps = useHeaderScroll();
 
   const prettyGridRef = <GridRefValue sample={subSample} />;
 
@@ -48,27 +52,33 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
 
   return (
     <>
-      <Main>
-        <div className="mt-2 flex flex-col pb-5">
-          <div className="list m-2.5">
-            <Button
-              href="https://www.rothamsted.ac.uk/sites/default/files/How%20to%20pitfall%20trap%20on%20your%20farm.pdf"
-              prefix={<IonIcon icon={bookOutline} size="small" />}
-              suffix={<IonIcon icon={openOutline} size="small" />}
-              className="text-left"
-            >
-              Click here for the guidance documents.
-            </Button>
+      <Main {...mainProps} className="pb-ion-25">
+        <StarsBackground>
+          {isDisabled && <UploadedRecordInfoMessage />}
+        </StarsBackground>
 
-            <Button
-              prefix={<IonIcon icon={beetleIcon} className="size-6" />}
-              className="mt-1 w-full text-left"
-              onPress={() => setShowGuide(true)}
-            >
-              Carabid identification guide
-            </Button>
+        <div className="flex flex-col">
+          <div className="list">
+            <div className="card top p-0! overflow-hidden flex flex-col gap-1 bg-transparent!">
+              <Button
+                href="https://www.rothamsted.ac.uk/sites/default/files/How%20to%20pitfall%20trap%20on%20your%20farm.pdf"
+                prefix={<IonIcon icon={bookOutline} size="small" />}
+                suffix={<IonIcon icon={openOutline} size="small" />}
+                className="text-left bg-white!"
+              >
+                Click here for the guidance documents.
+              </Button>
 
-            <div className="rounded-list mt-3">
+              <Button
+                prefix={<IonIcon icon={beetleIcon} className="size-6" />}
+                className="text-left bg-white!"
+                onPress={() => setShowGuide(true)}
+              >
+                Carabid identification guide
+              </Button>
+            </div>
+
+            <div className="rounded-list">
               <div className="list-divider">Details</div>
               <SinglePhotoPicker label="Trap photo" model={subSample} />
               <MenuAttrItem

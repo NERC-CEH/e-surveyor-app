@@ -7,6 +7,7 @@ import {
   device,
   useSample,
 } from '@flumens';
+import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import appModel from 'models/app';
 import Media from 'models/image';
 import Sample from 'models/sample';
@@ -65,6 +66,7 @@ const TrapController = () => {
   if (!subSample) throw new Error('Sub-sample is missing');
 
   const alert = useAlert();
+  const { isScrolled } = useHeaderScroll();
 
   const isDisabled = subSample.isUploaded;
   const promptImageSource = usePromptImageSource();
@@ -104,7 +106,10 @@ const TrapController = () => {
 
   return (
     <Page id="transect-trap" className="theme-ecosystem">
-      <Header title={subSample.getPrettyName()} />
+      <Header
+        title={subSample.getPrettyName()}
+        className={`stars-background-header ${isScrolled ? 'header-scrolled' : ''}`}
+      />
       <Main
         subSample={subSample}
         isDisabled={isDisabled}

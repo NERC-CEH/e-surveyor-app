@@ -15,9 +15,6 @@ import appModel from 'models/app';
 import userModel from 'models/user';
 import { SpeciesNames } from 'Components/ReportView/helpers';
 import beetleSurveyConfig, {
-  fieldCropAttr,
-  fieldNonCropHabitatsAttr,
-  fieldTillageAttr,
   trapDaysAttr,
 } from 'Survey/Ecosystem/Beetle/config';
 import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
@@ -80,11 +77,6 @@ export type Data = SampleData & {
 
   // beetle survey
   [trapDaysAttr.id]?: number | null;
-  [fieldTillageAttr.id]?: string;
-  [fieldNonCropHabitatsAttr.id]?: ChoiceValues<
-    typeof fieldNonCropHabitatsAttr.choices
-  >[];
-  [fieldCropAttr.id]?: string;
 
   // moth survey
   surveyEndTime?: string;
