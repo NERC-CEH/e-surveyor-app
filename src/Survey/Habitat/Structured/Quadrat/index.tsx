@@ -84,6 +84,7 @@ const QuadratController = () => {
       const survey = subSample.getSurvey();
       const newOccurrence = survey.occ!.create!({ photo: image });
 
+      subSample.metadata.noPlantsFound = false;
       subSample.occurrences.push(newOccurrence);
 
       device.isOnline && newOccurrence.identify(); // must be after adding to top sample to be able to access its location
@@ -123,7 +124,7 @@ const QuadratController = () => {
     }
 
     const hasSpecies = !!subSample.occurrences.length;
-    if (!hasSpecies) {
+    if (!hasSpecies && !subSample.metadata.noPlantsFound) {
       const shouldContinue = await new Promise<boolean>(resolve => {
         alert({
           header: 'No species added',

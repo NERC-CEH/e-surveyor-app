@@ -46,6 +46,7 @@ const hasUnsavedChanges = (quadratSample: Sample) => {
   return (
     hasQuadratPhoto ||
     hasSpecies ||
+    quadratSample.metadata.noPlantsFound ||
     hasCoverData ||
     !!quadratSample.data[commentAttr.id]
   );

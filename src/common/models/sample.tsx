@@ -51,6 +51,7 @@ type Metadata = SampleMetadata & {
   saved?: boolean;
   repeatVisitChosen?: boolean;
   nothingCaught?: boolean;
+  noPlantsFound?: boolean;
   // Keep these local until the warehouse has matching sample attributes.
   trapDisturbance?: ChoiceValues<typeof trapDisturbanceAttr.choices>;
   trapWeather?: ChoiceValues<typeof trapWeatherAttr.choices>;

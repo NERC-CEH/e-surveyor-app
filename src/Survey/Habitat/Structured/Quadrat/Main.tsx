@@ -37,6 +37,7 @@ import {
   deadWoodAttr,
   litterThatchAttr,
   mossLiverwortAttr,
+  noPlantsFoundBlock,
   standingWaterAttr,
   vegetationCompAttr,
 } from '../config';
@@ -55,10 +56,13 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
 
   useDisableSwipeBack();
 
+  const hasSpecies = !!subSample.occurrences.length;
+  const noPlantsFound = !hasSpecies && !!subSample.metadata.noPlantsFound;
+
   const navigateToSearch = () => navigate(`${url}/taxon`);
 
   const getNewImageButton = () => {
-    if (isDisabled) return null;
+    if (isDisabled || noPlantsFound) return null;
 
     return (
       <Button
@@ -95,8 +99,6 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
   const selectedClasses =
     'bg-secondary-100/20 shadow-[inset_2px_0_0_0_color-mix(in_srgb,var(--color-secondary-900)_20%,transparent)]';
   const isSelected = (block: BlockT) => Number(subSample.data[block.id]) > 0;
-
-  const hasSpecies = !!subSample.occurrences.length;
 
   const speciesEntryClasses =
     'bg-ion-secondary-100/20 shadow-[inset_2px_0_0_0_color-mix(in_srgb,var(--color-secondary-900)_20%,transparent)]';
@@ -137,6 +139,17 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
             lines="full"
           />
           <Block block={commentAttr} {...recordAttrs} />
+          {!hasSpecies && (!isDisabled || noPlantsFound) && (
+            <Block
+              block={noPlantsFoundBlock}
+              record={subSample.metadata}
+              isDisabled={isDisabled}
+              onChange={(checked: boolean) => {
+                subSample.metadata.noPlantsFound = checked;
+                subSample.save();
+              }}
+            />
+          )}
         </div>
 
         <div className="rounded-list">
@@ -236,7 +249,7 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
         )}
       </SpeciesList>
 
-      {!hasSpecies && (
+      {!hasSpecies && !noPlantsFound && (
         <InfoBackgroundMessage>
           Your species list is empty. <br /> Hold down the orange species button
           to list plant species yourself, or tap to take a photo for the AI to

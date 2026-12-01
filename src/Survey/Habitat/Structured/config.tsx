@@ -1,5 +1,11 @@
-import { appsOutline, layersOutline, readerOutline } from 'ionicons/icons';
+import {
+  appsOutline,
+  layersOutline,
+  leafOutline,
+  readerOutline,
+} from 'ionicons/icons';
 import { z } from 'zod';
+import type { YesNoInputConf } from '@flumens/tailwind/dist/Survey';
 import { IonIcon } from '@ionic/react';
 import { schemeHabitats } from 'common/data/speciesHabitats';
 import {
@@ -56,6 +62,16 @@ export const coverAttr = {
   placeholder: '0',
   validation: { min: 0, max: 100 },
 } as const satisfies NumberInputConf;
+
+export const noPlantsFoundBlock = {
+  id: 'noPlantsFound', // TODO: Set up a warehouse sample attribute for empty quadrats.
+  type: 'yesNoInput',
+  appearance: 'toggle',
+  title: 'No plants found',
+  description:
+    'An empty quadrat is still a result. Tick this to record that you found no plants.',
+  prefix: <IonIcon icon={leafOutline} className="size-6" />,
+} as const satisfies YesNoInputConf;
 
 export const commentAttr = {
   id: 'comment',
@@ -256,14 +272,18 @@ const survey = {
       });
     },
 
-    verify: (data: Record<string, unknown>, sample: Sample) =>
+    verify: (_data: Record<string, unknown>, sample: Sample) =>
       z
         .object({
           photos: z.number().min(1, 'Please add a quadrat photo.'),
+          plantsRecorded: z.literal(true, {
+            error: 'Add a plant record or select “No plants found”.',
+          }),
         })
         .safeParse({
-          location: data.location,
           photos: sample.media.length,
+          plantsRecorded:
+            sample.occurrences.length > 0 || sample.metadata.noPlantsFound,
         }).error,
   },
 
