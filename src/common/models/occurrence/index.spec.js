@@ -116,7 +116,11 @@ describe('Occurrence identification', () => {
       await occurrence.identify('moth');
 
       // Then
-      expect(occurrence.data.taxon).toEqual(UNKNOWN_SPECIES);
+      expect(occurrence.data.taxon).toEqual({
+        ...UNKNOWN_SPECIES,
+        version: '1',
+        suggestions: suggestions.filter(sp => Number.isFinite(sp.warehouseId)),
+      });
       expect(occurrence.media.every(photo => photo.data.identified)).toBe(true);
     }
   );

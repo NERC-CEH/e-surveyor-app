@@ -6,6 +6,7 @@ import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
 import OccurrenceSpeciesRow from 'Survey/common/Components/OccurrenceSpeciesRow';
 import { occurrenceAbundanceAttr } from 'Survey/common/config';
 import {
+  UNKNOWN_BEETLE,
   beetleMeasuredLengthAttr,
   beetleSizeAttr,
   occurrenceCommentAttr,
@@ -25,6 +26,11 @@ const OccurrenceMain = ({
   onReidentify,
 }: Props) => {
   const { url } = useRouteMatch();
+
+  const species = occurrence.getSpecies();
+  const isUnidentified =
+    !species || species.warehouseId === UNKNOWN_BEETLE.warehouseId;
+  const showNoIdentification = isUnidentified && !occurrence.isIdentifying;
 
   const recordAttrs = { isDisabled, record: occurrence.data };
 
@@ -60,7 +66,8 @@ const OccurrenceMain = ({
             <span className="mr-2">2.</span> Details
           </div>
           <OccurrenceSpeciesRow
-            species={occurrence.getSpecies()}
+            species={species}
+            showNoIdentification={showNoIdentification}
             to={`${url}/species`}
             isDisabled={isDisabled}
           />

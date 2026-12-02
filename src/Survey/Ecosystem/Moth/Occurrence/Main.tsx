@@ -4,7 +4,11 @@ import { Block, Main, Button } from '@flumens';
 import Occurrence from 'models/occurrence';
 import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
 import OccurrenceSpeciesRow from 'Survey/common/Components/OccurrenceSpeciesRow';
-import { occurrenceAbundanceAttr } from 'Survey/common/config';
+import {
+  MachineInvolvement,
+  occurrenceAbundanceAttr,
+} from 'Survey/common/config';
+import { UNKNOWN_SPECIES } from '../config';
 
 type Props = {
   occurrence: Occurrence;
@@ -23,6 +27,12 @@ const OccurrenceMain = ({
 }: Props) => {
   const { url } = useRouteMatch();
   const species = occurrence.getSpecies();
+
+  const isUnidentified =
+    !species ||
+    (species.warehouseId === UNKNOWN_SPECIES.warehouseId &&
+      species.machineInvolvement !== MachineInvolvement.HUMAN);
+  const showNoIdentification = isUnidentified && !occurrence.isIdentifying;
 
   const recordAttrs = { isDisabled, record: occurrence.data };
 
@@ -56,6 +66,7 @@ const OccurrenceMain = ({
             </div>
             <OccurrenceSpeciesRow
               species={species}
+              showNoIdentification={showNoIdentification}
               to={`${url}/species`}
               isDisabled={isDisabled}
             />

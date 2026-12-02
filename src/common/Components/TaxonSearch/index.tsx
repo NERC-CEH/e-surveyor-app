@@ -1,5 +1,6 @@
 import {
   type ForwardRefRenderFunction,
+  type ReactNode,
   useImperativeHandle,
   useRef,
   useState,
@@ -24,10 +25,11 @@ type Props = {
   onSpeciesSelected: (species: Species, edit: boolean) => void;
   recordedTaxa?: number[];
   list?: Checklist;
+  children?: ReactNode;
 };
 
 const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
-  { recordedTaxa = [], onSpeciesSelected, list = 'plants' },
+  { recordedTaxa = [], onSpeciesSelected, list = 'plants', children },
   ref
 ) => {
   const toast = useToast();
@@ -48,6 +50,8 @@ const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
       return;
     }
 
+    setSearchPhrase(newSearchPhrase);
+
     try {
       const results = await searchTaxa(newSearchPhrase, list);
 
@@ -59,7 +63,6 @@ const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
           : result
       );
 
-      setSearchPhrase(newSearchPhrase);
       setSearchResults(annotatedResults);
     } catch {
       if (current !== request.current) return;
@@ -75,9 +78,11 @@ const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
     setSearchResults(null);
   };
 
+  const hasSuggestions = !!children;
+
   useIonViewDidEnter(() => {
-    input.current?.setFocus();
-  }, [input]);
+    if (!hasSuggestions) input.current?.setFocus();
+  }, [hasSuggestions]);
 
   return (
     <>
@@ -90,6 +95,8 @@ const TaxonSearch: ForwardRefRenderFunction<HTMLIonSearchbarElement, Props> = (
         onIonClear={onInputClear}
         showCancelButton="never"
       />
+
+      {!searchPhrase && children}
 
       <Suggestions
         searchResults={searchResults}

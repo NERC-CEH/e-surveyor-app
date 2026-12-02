@@ -30,10 +30,11 @@ beforeEach(() => {
   root = createRoot(container);
   act(() =>
     root.render(
-      createElement(TaxonSearch, {
-        recordedTaxa: [2],
-        onSpeciesSelected: jest.fn(),
-      })
+      createElement(
+        TaxonSearch,
+        { recordedTaxa: [2], onSpeciesSelected: jest.fn() },
+        createElement('div', null, 'Suggested species')
+      )
     )
   );
 });
@@ -68,7 +69,10 @@ it.each(['clear', 'short input'])(
         release = resolve;
       })
     );
-    const pending = inputProps().onIonInput({ detail: { value: 'test' } });
+    let pending;
+    act(() => {
+      pending = inputProps().onIonInput({ detail: { value: 'test' } });
+    });
 
     // When
     await act(async () => {
@@ -86,6 +90,17 @@ it.each(['clear', 'short input'])(
     expect(errorToast).not.toHaveBeenCalled();
   }
 );
+
+it('shows client suggestions before searching and restores them on clear', async () => {
+  expect(container.textContent).toBe('Suggested species');
+  searchTaxa.mockResolvedValue([species]);
+
+  await act(() => inputProps().onIonInput({ detail: { value: 'test' } }));
+  expect(container.textContent).toBe('');
+
+  act(() => inputProps().onIonClear());
+  expect(container.textContent).toBe('Suggested species');
+});
 
 it('reports search failures', async () => {
   // Given

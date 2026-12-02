@@ -20,7 +20,7 @@ describe('SpeciesList confidence indicator', () => {
     jest.clearAllMocks();
   });
 
-  it('only shows alternative suggestions when the selection has its own row', () => {
+  it('shows a lone AI suggestion even when it is already selected', () => {
     const taxon = {
       warehouseId: 123,
       scientificName: 'Dipsacus fullonum',
@@ -31,12 +31,6 @@ describe('SpeciesList confidence indicator', () => {
           scientificName: 'Dipsacus fullonum',
           commonNames: ['Teasel'],
           probability: 0.9,
-        },
-        {
-          warehouseId: 456,
-          scientificName: 'Dipsacus pilosus',
-          commonNames: [],
-          probability: 0.1,
         },
       ],
     };
@@ -50,7 +44,19 @@ describe('SpeciesList confidence indicator', () => {
     );
 
     expect(SpeciesCard).toHaveBeenCalledTimes(1);
-    expect(SpeciesCard.mock.lastCall[0].species.warehouseId).toBe(456);
+    expect(SpeciesCard.mock.lastCall[0].species.warehouseId).toBe(123);
+  });
+
+  it('renders nothing in suggestions-only mode when there are no suggestions', () => {
+    const markup = renderToStaticMarkup(
+      createElement(SpeciesList, {
+        taxon: { warehouseId: 123, suggestions: [] },
+        suggestionsOnly: true,
+      })
+    );
+
+    expect(markup).toBe('');
+    expect(SpeciesCard).not.toHaveBeenCalled();
   });
 
   it.each([

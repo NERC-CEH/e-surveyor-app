@@ -35,18 +35,6 @@ function deDuplicateSuggestions(suggestions: SpeciesType[]) {
   return results;
 }
 
-const getSearchInfo = () => (
-  <InfoBackgroundMessage className="text-left">
-    For quicker searching of the taxa you can use different shortcuts. For
-    example, to find <i>Lopinga achine</i> you can type in the search bar :
-    <br />
-    <br />
-    <i>lop ach</i>
-    <br />
-    <i>loach</i>
-  </InfoBackgroundMessage>
-);
-
 type Props = {
   searchResults?: SpeciesType[] | null;
   searchPhrase: string;
@@ -57,13 +45,7 @@ const Suggestions = ({
   searchPhrase,
   onSpeciesSelected,
 }: Props) => {
-  if (!searchResults) {
-    return (
-      <div id="suggestions" className="list">
-        {getSearchInfo()}
-      </div>
-    );
-  }
+  if (!searchResults) return null;
 
   let suggestionsList;
   if (!searchResults.length) {

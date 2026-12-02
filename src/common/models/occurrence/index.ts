@@ -258,7 +258,11 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
       isNonUKSpecies ||
       topSuggestion.probability < config.possibleThreshold
     ) {
-      this.data.taxon = UNKNOWN_SPECIES;
+      this.data.taxon = {
+        ...UNKNOWN_SPECIES,
+        version: classifierVersion,
+        suggestions: suggestions.filter(sp => Number.isFinite(sp.warehouseId)),
+      };
       return;
     }
 

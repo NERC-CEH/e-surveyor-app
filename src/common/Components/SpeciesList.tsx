@@ -1,16 +1,18 @@
-import { useContext, useEffect } from 'react';
+import { useEffect } from 'react';
 import { observer } from 'mobx-react';
 import clsx from 'clsx';
-import { searchOutline } from 'ionicons/icons';
-import { useRouteMatch } from 'react-router-dom';
-import { Button, useLoader } from '@flumens';
-import { IonIcon, NavContext } from '@ionic/react';
+import { useLoader } from '@flumens';
 import SpeciesCard from 'common/Components/SpeciesCard';
 import type { Suggestion, Taxon } from 'models/occurrence';
 import { MachineInvolvement } from 'Survey/common/config';
 
+const isDisplayableSuggestion = (suggestion: Suggestion) =>
+  suggestion.probability > 0.01;
+
+export const hasSpeciesSuggestions = (taxon?: Taxon) =>
+  taxon?.suggestions?.some(isDisplayableSuggestion) ?? false;
+
 type Props = {
-  isDisabled?: boolean;
   isIdentifying?: boolean;
   taxon?: Taxon;
   className?: string;
@@ -19,18 +21,13 @@ type Props = {
 };
 
 const EditSpeciesMain = ({
-  isDisabled: isDisabledProp,
   isIdentifying,
   taxon,
   className,
   suggestionsOnly,
   onSelect,
 }: Props) => {
-  const { navigate } = useContext(NavContext);
-  const match = useRouteMatch();
   const loader = useLoader();
-
-  const isDisabled = !onSelect || isDisabledProp;
 
   useEffect(() => {
     if (!loader) return;
@@ -79,30 +76,25 @@ const EditSpeciesMain = ({
         <SpeciesCard
           key={sp.warehouseId}
           species={suggestionAsTaxon}
-          onSelect={!isDisabled ? onSelectWrap : undefined}
+          onSelect={onSelect ? onSelectWrap : undefined}
         />
       );
     };
 
-    if (!taxon?.suggestions) return [];
-
-    return taxon.suggestions
+    return (taxon?.suggestions || [])
       .filter(
         sp =>
-          sp.probability > 0.01 && sp.scientificName !== taxon.scientificName
+          isDisplayableSuggestion(sp) &&
+          (suggestionsOnly || sp.scientificName !== taxon?.scientificName)
       )
       .map(getSpeciesCard);
   };
 
-  const navigateToSearch = () => navigate(`${match.url}/taxon`);
+  const suggestions = getAIResults();
+  if (suggestionsOnly && !suggestions.length) return null;
 
   if (!isIdentifying && !taxon)
     return <div className="p-3">Sorry, we couldn't find any species.</div>;
-
-  const suggestions = getAIResults();
-
-  if (suggestionsOnly && taxon && !suggestions.length)
-    return <div className="p-3">No other suggestions.</div>;
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
@@ -111,16 +103,6 @@ const EditSpeciesMain = ({
           {!suggestionsOnly && getSelectedSpecies()}
           {suggestions}
         </div>
-      )}
-
-      {!suggestionsOnly && !isDisabled && (
-        <Button
-          onPress={navigateToSearch}
-          className="border-0 border-t rounded-none"
-          prefix={<IonIcon className="size-6" src={searchOutline} />}
-        >
-          Search Species
-        </Button>
       )}
     </div>
   );

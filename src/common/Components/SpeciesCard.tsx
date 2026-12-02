@@ -1,11 +1,10 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import { useState, type ReactNode } from 'react';
 import { observer } from 'mobx-react';
 import 'chart.js/auto';
 import { earthOutline, checkmark } from 'ionicons/icons';
-import { Gallery, device, Button } from '@flumens';
+import { Gallery, device } from '@flumens';
 import { IonIcon } from '@ionic/react';
-import { Taxon } from 'models/occurrence';
+import type { Taxon } from 'models/occurrence';
 import type { Image as PlantNetImage } from 'models/occurrence/services/indiciaAI/plantNetResponse.d';
 import InfoBackgroundMessage from 'Components/InfoBackgroundMessage';
 import Doughnut from './Doughnut';
@@ -59,17 +58,16 @@ const SpeciesCard = ({ species, onSelect, selectedSpeciesByUser }: Props) => {
       );
     }
 
-    const spImage = sp.url.s;
-
-    const onImageClicked = () => onSpeciesImageClicked(index);
-
     return (
-      <img
-        key={spImage}
-        className="overflow-hidden rounded-[15px]"
-        src={spImage}
-        onClick={onImageClicked}
-      />
+      <button
+        key={sp.url.s}
+        type="button"
+        className="relative z-20 cursor-pointer rounded-[15px]"
+        aria-label={`View photo ${index + 1} of ${species.commonName || species.scientificName}`}
+        onClick={() => onSpeciesImageClicked(index)}
+      >
+        <img className="w-full rounded-[15px]" src={sp.url.s} alt="" />
+      </button>
     );
   };
 
@@ -107,7 +105,7 @@ const SpeciesCard = ({ species, onSelect, selectedSpeciesByUser }: Props) => {
     <>
       {getGallery()}
 
-      <div className="bg-white">
+      <div className="relative bg-white">
         {localStatus}
 
         <div className="flex w-full flex-col gap-2 p-3">
@@ -133,16 +131,6 @@ const SpeciesCard = ({ species, onSelect, selectedSpeciesByUser }: Props) => {
             <div className="grid grid-cols-4 gap-2">{getImages()}</div>
           )}
 
-          {onSelect && (
-            <Button
-              fill="outline"
-              className="mt-3 p-2 text-sm"
-              onPress={onSelectWrap}
-            >
-              This is My Plant
-            </Button>
-          )}
-
           {!species.warehouseId && (
             <InfoBackgroundMessage>
               This plant is not a UK native
@@ -150,6 +138,15 @@ const SpeciesCard = ({ species, onSelect, selectedSpeciesByUser }: Props) => {
             </InfoBackgroundMessage>
           )}
         </div>
+
+        {onSelect && (
+          <button
+            type="button"
+            className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700"
+            aria-label={`Select ${commonName || scientificName}`}
+            onClick={onSelectWrap}
+          />
+        )}
       </div>
     </>
   );

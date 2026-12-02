@@ -5,6 +5,7 @@ import { NavContext } from '@ionic/react';
 import TaxonSearch from 'common/Components/TaxonSearch';
 import { MachineInvolvement } from 'Survey/common/config';
 import EditSpecies from './EditSpecies';
+import { NOT_A_BEETLE } from './config';
 
 jest.mock('common/Components/TaxonSearch', () => jest.fn(() => null));
 jest.mock('models/image', () => jest.fn());
@@ -39,7 +40,7 @@ it('uses the beetle checklist and saves the selected species as manually identif
   );
 
   // When
-  const { list, onSpeciesSelected } = TaxonSearch.mock.lastCall[0];
+  const { list, onSpeciesSelected, children } = TaxonSearch.mock.lastCall[0];
   await act(() =>
     onSpeciesSelected({
       warehouseId: 617420,
@@ -51,6 +52,11 @@ it('uses the beetle checklist and saves the selected species as manually identif
 
   // Then
   expect(list).toBe('beetles');
+  expect(children.props.children.map(choice => choice.props.children)).toEqual([
+    NOT_A_BEETLE.scientificName,
+    'Unknown species',
+    'Your record stays unidentified, with its photos available for verifiers to check after upload.',
+  ]);
   expect(occurrence.data.taxon).toMatchObject({
     warehouseId: 617420,
     commonName: 'Violet ground beetle',

@@ -1,24 +1,35 @@
 import { useContext } from 'react';
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router-dom';
-import { Page, Main, Header, useSample } from '@flumens';
-import { NavContext } from '@ionic/react';
+import { Page, Main, Header, InfoMessage, useSample, useToast } from '@flumens';
+import { IonItem, NavContext } from '@ionic/react';
 import TaxonSearch, { type Species } from 'common/Components/TaxonSearch';
-import { Taxon } from 'models/occurrence';
+import type Occurrence from 'models/occurrence';
+import type { Taxon } from 'models/occurrence';
 import Sample from 'models/sample';
 import { MachineInvolvement } from 'Survey/common/config';
+import TaxonSuggestions from './TaxonSuggestions';
 
-type Match = {
-  occId?: string;
+// UKSI Plantae (kingdom): records a plant without asserting a species ID.
+const UNKNOWN_PLANT: Taxon = {
+  warehouseId: 125442,
+  scientificName: 'Plantae',
+  commonName: 'Unknown',
+  tvk: 'NBNSYS0100004757',
+  probability: 1,
+  machineInvolvement: MachineInvolvement.HUMAN,
 };
 
 const Controller = () => {
-  const { sample, subSample } = useSample<Sample>();
+  const { sample, subSample, occurrence } = useSample<Sample, Occurrence>();
+  const { params } = useRouteMatch<{ occId?: string }>();
   if (!sample) throw new Error('Sample is missing');
+  if (params.occId && !occurrence) throw new Error('Occurrence is missing');
 
-  const { params } = useRouteMatch<Match>();
-
-  const context = useContext(NavContext);
+  const { goBack } = useContext(NavContext);
+  const toast = useToast();
+  const model = subSample || sample;
+  const currentTaxon = occurrence?.getSpecies();
 
   const transformUKSIToAppTaxon = (taxon: Species): Taxon => ({
     commonName: taxon.commonName || '',
@@ -30,46 +41,53 @@ const Controller = () => {
     tvk: taxon.tvk || '',
   });
 
-  const onSpeciesSelected = async (taxon: Species) => {
-    const model = subSample || sample;
+  const onSelect = async (taxon: Taxon) => {
+    if (model.isDisabled) return;
 
-    const occurrence = params.occId
-      ? model.occurrences.find(occ => occ.cid === params.occId)
-      : model.occurrences[0];
-
-    if (params.occId && !occurrence) {
-      throw new Error('Occurrence is missing');
-    }
-
-    if (!occurrence) {
-      const modelSurvey = model.getSurvey();
-      const newTaxon = transformUKSIToAppTaxon(taxon);
-
-      const newOccurrence = modelSurvey.occ!.create!({ taxon: newTaxon });
-      newOccurrence.data.taxon = newTaxon;
+    if (occurrence) {
+      occurrence.data.taxon = taxon;
+    } else {
+      const newOccurrence = model.getSurvey().occ!.create!({ taxon });
+      newOccurrence.data.taxon = taxon;
       model.occurrences.push(newOccurrence);
-
-      model.save();
-      context.goBack();
-      return;
     }
 
-    const newTaxon = {
-      ...occurrence.getSpecies(),
-      ...transformUKSIToAppTaxon(taxon),
-    };
-    occurrence.data.taxon = newTaxon;
-
-    model.save();
-
-    context.goBack();
+    try {
+      await model.save();
+      goBack();
+    } catch (error) {
+      toast.error(error);
+    }
   };
 
+  const onSpeciesSelected = (taxon: Species) =>
+    onSelect({ ...currentTaxon, ...transformUKSIToAppTaxon(taxon) });
+
   return (
-    <Page id="taxon-search">
+    <Page id="taxon-search" className="theme-habitat">
       <Header title="Species" />
       <Main>
-        <TaxonSearch onSpeciesSelected={onSpeciesSelected} />
+        <TaxonSearch onSpeciesSelected={onSpeciesSelected}>
+          <TaxonSuggestions taxon={currentTaxon} onSelect={onSelect}>
+            <IonItem
+              button
+              disabled={model.isDisabled}
+              onClick={() =>
+                onSelect({
+                  ...UNKNOWN_PLANT,
+                  suggestions: currentTaxon?.suggestions,
+                  version: currentTaxon?.version,
+                })
+              }
+            >
+              Unknown species
+            </IonItem>
+            <InfoMessage inline>
+              Your record stays unidentified, with its photos available for
+              verifiers to check after upload.
+            </InfoMessage>
+          </TaxonSuggestions>
+        </TaxonSearch>
       </Main>
     </Page>
   );

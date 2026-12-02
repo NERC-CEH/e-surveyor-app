@@ -1,14 +1,14 @@
 import { useContext } from 'react';
 import { observer } from 'mobx-react';
-import { Button, Header, Main, Page, useSample, useToast } from '@flumens';
-import { NavContext } from '@ionic/react';
+import { Header, InfoMessage, Main, Page, useSample, useToast } from '@flumens';
+import { IonItem, NavContext } from '@ionic/react';
 import TaxonSearch from 'common/Components/TaxonSearch';
 import type Occurrence from 'models/occurrence';
+import type { Taxon } from 'models/occurrence';
 import type Sample from 'models/sample';
+import TaxonSuggestions from 'Survey/common/Components/TaxonSuggestions';
 import { MachineInvolvement } from 'Survey/common/config';
 import { NOT_A_BEETLE, UNKNOWN_BEETLE } from './config';
-
-const otherChoices = [NOT_A_BEETLE, UNKNOWN_BEETLE];
 
 type SpeciesChoice = {
   scientificName: string;
@@ -22,17 +22,12 @@ const EditSpecies = () => {
 
   const { goBack } = useContext(NavContext);
   const toast = useToast();
-  const { isDisabled } = subSample;
+  const currentTaxon = occurrence.data.taxon;
 
-  const onSelect = async (species: SpeciesChoice) => {
+  const saveTaxon = async (taxon: Taxon) => {
     if (subSample.isDisabled) return;
 
-    occurrence.data.taxon = {
-      ...species,
-      probability: 1,
-      machineInvolvement: MachineInvolvement.HUMAN,
-      tvk: species.tvk || '',
-    };
+    occurrence.data.taxon = taxon;
 
     try {
       await subSample.save();
@@ -42,22 +37,41 @@ const EditSpecies = () => {
     }
   };
 
+  const onSelect = (species: SpeciesChoice) =>
+    saveTaxon({
+      ...currentTaxon,
+      ...species,
+      probability: 1,
+      machineInvolvement: MachineInvolvement.HUMAN,
+      tvk: species.tvk || '',
+    });
+
   return (
     <Page id="beetle-species-search" className="theme-ecosystem">
       <Header title="Species" />
       <Main>
-        <TaxonSearch list="beetles" onSpeciesSelected={onSelect} />
-        <div className="list mt-4">
-          {otherChoices.map(choice => (
-            <Button
-              key={choice.warehouseId}
-              isDisabled={isDisabled}
-              onPress={() => onSelect(choice)}
+        <TaxonSearch list="beetles" onSpeciesSelected={onSelect}>
+          <TaxonSuggestions taxon={currentTaxon} onSelect={saveTaxon}>
+            <IonItem
+              button
+              disabled={subSample.isDisabled}
+              onClick={() => onSelect(NOT_A_BEETLE)}
             >
-              {choice.scientificName}
-            </Button>
-          ))}
-        </div>
+              {NOT_A_BEETLE.scientificName}
+            </IonItem>
+            <IonItem
+              button
+              disabled={subSample.isDisabled}
+              onClick={() => onSelect(UNKNOWN_BEETLE)}
+            >
+              Unknown species
+            </IonItem>
+            <InfoMessage inline>
+              Your record stays unidentified, with its photos available for
+              verifiers to check after upload.
+            </InfoMessage>
+          </TaxonSuggestions>
+        </TaxonSearch>
       </Main>
     </Page>
   );

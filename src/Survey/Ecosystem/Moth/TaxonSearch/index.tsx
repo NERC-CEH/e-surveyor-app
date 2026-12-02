@@ -1,11 +1,14 @@
 import { useContext } from 'react';
 import { observer } from 'mobx-react';
-import { Header, Main, Page, useSample, useToast } from '@flumens';
-import { NavContext } from '@ionic/react';
+import { Header, InfoMessage, Main, Page, useSample, useToast } from '@flumens';
+import { IonItem, NavContext } from '@ionic/react';
 import TaxonSearch, { type Species } from 'common/Components/TaxonSearch';
-import Occurrence from 'models/occurrence';
-import Sample from 'models/sample';
+import type Occurrence from 'models/occurrence';
+import type { Taxon } from 'models/occurrence';
+import type Sample from 'models/sample';
+import TaxonSuggestions from 'Survey/common/Components/TaxonSuggestions';
 import { MachineInvolvement } from 'Survey/common/config';
+import { UNKNOWN_SPECIES } from '../config';
 
 const MothTaxonSearch = () => {
   const { subSample: sample, occurrence } = useSample<Sample, Occurrence>();
@@ -14,17 +17,12 @@ const MothTaxonSearch = () => {
   const { goBack } = useContext(NavContext);
   const toast = useToast();
 
-  const onSpeciesSelected = async (species: Species) => {
+  const currentTaxon = occurrence?.data.taxon;
+
+  const onSelect = async (taxon: Taxon) => {
     if (sample.isDisabled) return;
 
     try {
-      const taxon = {
-        ...species,
-        tvk: species.tvk || '',
-        probability: 1,
-        machineInvolvement: MachineInvolvement.HUMAN,
-      };
-
       if (occurrence) {
         occurrence.data.taxon = taxon;
       } else {
@@ -40,11 +38,42 @@ const MothTaxonSearch = () => {
     }
   };
 
+  const onSpeciesSelected = (species: Species) =>
+    onSelect({
+      ...currentTaxon,
+      ...species,
+      tvk: species.tvk || '',
+      probability: 1,
+      machineInvolvement: MachineInvolvement.HUMAN,
+    });
+
   return (
     <Page id="moth-taxon-search" className="theme-ecosystem">
       <Header title="Species" />
       <Main>
-        <TaxonSearch list="moths" onSpeciesSelected={onSpeciesSelected} />
+        <TaxonSearch list="moths" onSpeciesSelected={onSpeciesSelected}>
+          <TaxonSuggestions taxon={currentTaxon} onSelect={onSelect}>
+            <IonItem
+              button
+              disabled={sample.isDisabled}
+              onClick={() =>
+                onSelect({
+                  ...UNKNOWN_SPECIES,
+                  suggestions: currentTaxon?.suggestions,
+                  version: currentTaxon?.version,
+                  probability: 1,
+                  machineInvolvement: MachineInvolvement.HUMAN,
+                })
+              }
+            >
+              Unknown species
+            </IonItem>
+            <InfoMessage inline>
+              Your record stays unidentified, with its photos available for
+              verifiers to check after upload.
+            </InfoMessage>
+          </TaxonSuggestions>
+        </TaxonSearch>
       </Main>
     </Page>
   );

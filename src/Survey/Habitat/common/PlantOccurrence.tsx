@@ -1,4 +1,3 @@
-import { toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router-dom';
 import {
@@ -12,12 +11,9 @@ import {
   useSample,
 } from '@flumens';
 import type Occurrence from 'models/occurrence';
-import type { Suggestion } from 'models/occurrence';
 import type Sample from 'models/sample';
 import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
-import SpeciesList from 'Components/SpeciesList';
 import OccurrenceSpeciesRow from 'Survey/common/Components/OccurrenceSpeciesRow';
-import { MachineInvolvement } from 'Survey/common/config';
 import { commentAttr, countAttr, coverAttr } from './plantDetails';
 
 const EditSpecies = () => {
@@ -28,6 +24,7 @@ const EditSpecies = () => {
   const { url } = useRouteMatch();
   const toast = useToast();
   const species = occurrence.getSpecies();
+  const showNoIdentification = !species && !occurrence.isIdentifying;
 
   const identifySpecies = async () => {
     if (!device.isOnline) {
@@ -42,26 +39,6 @@ const EditSpecies = () => {
         position: 'bottom',
       });
     }
-  };
-
-  const onSelect = async (selected: Suggestion) => {
-    const { commonNames, ...suggestion } = toJS(selected);
-    const suggestions = occurrence.data.taxon?.suggestions;
-    const topSuggestion = suggestions?.[0];
-    const isTopSuggestion =
-      topSuggestion?.scientificName === suggestion.scientificName;
-
-    const machineInvolvement = isTopSuggestion
-      ? MachineInvolvement.HUMAN_ACCEPTED_PREFERRED
-      : MachineInvolvement.HUMAN_ACCEPTED_LESS_PREFERRED;
-
-    occurrence.data.taxon = {
-      ...suggestion,
-      suggestions,
-      commonName: commonNames?.[0],
-      machineInvolvement,
-      probability: 1,
-    };
   };
 
   const recordAttrs = {
@@ -100,25 +77,13 @@ const EditSpecies = () => {
             </div>
             <OccurrenceSpeciesRow
               species={species}
+              showNoIdentification={showNoIdentification}
               isDisabled={occurrence.isDisabled || occurrence.isIdentifying}
               to={`${url}/taxon`}
             />
             <Block block={countAttr} {...recordAttrs} />
             <Block block={coverAttr} {...recordAttrs} />
             <Block block={commentAttr} {...recordAttrs} />
-          </div>
-
-          <div className="max-w-xl rounded-list rounded-lg overflow-hidden border border-neutral-300">
-            <div className="list-divider justify-start">
-              <span className="mr-2">3.</span> Suggestions
-            </div>
-            <SpeciesList
-              suggestionsOnly
-              isDisabled={occurrence.isDisabled}
-              isIdentifying={occurrence.isIdentifying}
-              taxon={species}
-              onSelect={onSelect}
-            />
           </div>
         </div>
       </Main>
