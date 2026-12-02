@@ -50,19 +50,15 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
 
       <div className="list">
         <div className="rounded-list card top p-0! overflow-hidden">
-          <div className="list-divider justify-between p-2">
-            <div>
-              <span className="mr-2">1.</span> Photo
-            </div>
+          <div className="list-divider p-2 justify-start">
+            <span className="mr-2">1.</span> Photo
           </div>
           <PhotoPicker model={sample} />
         </div>
 
         <div className="rounded-list">
-          <div className="list-divider justify-between p-2">
-            <div>
-              <span className="mr-2">2.</span> Details
-            </div>
+          <div className="list-divider p-2 justify-start">
+            <span className="mr-2">2.</span> Details
           </div>
 
           <MenuAttrItem
@@ -128,7 +124,7 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
 
       {!hasSpecies && !sample.metadata.nothingCaught && (
         <InfoBackgroundMessage>
-          Your species list is empty. <br /> Tap Add species to take a photo of
+          Your species list is empty. <br /> Tap Add Species to take a photo of
           a moth for the AI to identify, or long press to search for a species.
         </InfoBackgroundMessage>
       )}

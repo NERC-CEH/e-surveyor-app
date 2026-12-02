@@ -58,10 +58,8 @@ const HomeMain = ({ sample, onAddTrap, onTrapDelete, repeatVisit }: Props) => {
         </div>
 
         <div className="rounded-list">
-          <div className="list-divider justify-between p-2">
-            <div>
-              <span className="mr-2">1.</span> Site
-            </div>
+          <div className="list-divider p-2 justify-start">
+            <span className="mr-2">1.</span> Site
           </div>
 
           <LocationCard
@@ -85,10 +83,8 @@ const HomeMain = ({ sample, onAddTrap, onTrapDelete, repeatVisit }: Props) => {
 
         {!!sample.samples.length && (
           <div className="rounded-list">
-            <div className="list-divider justify-between p-2">
-              <div>
-                <span className="mr-2">2.</span> Traps
-              </div>
+            <div className="list-divider p-2 justify-start">
+              <span className="mr-2">2.</span> Traps
             </div>
             {sample.samples.map(trap => (
               <TrapListItem

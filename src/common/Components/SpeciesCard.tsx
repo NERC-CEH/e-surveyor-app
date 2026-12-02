@@ -107,7 +107,7 @@ const SpeciesCard = ({ species, onSelect, selectedSpeciesByUser }: Props) => {
     <>
       {getGallery()}
 
-      <div className="overflow-hidden rounded-md border border-solid border-neutral-300 bg-white">
+      <div className="bg-white">
         {localStatus}
 
         <div className="flex w-full flex-col gap-2 p-3">

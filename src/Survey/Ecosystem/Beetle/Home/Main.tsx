@@ -73,7 +73,9 @@ const MainComponent = ({
           </div>
 
           <div className="rounded-list">
-            <div className="list-divider p-2">Site</div>
+            <div className="list-divider p-2 justify-start">
+              <span className="mr-2">1.</span> Site
+            </div>
             <LocationCard
               locationId={sample.data.locationId}
               isDisabled={isDisabled}
@@ -96,7 +98,9 @@ const MainComponent = ({
           {!!traps.length && (
             <div className="rounded-list">
               <div className="list-divider justify-between p-2">
-                <div>Traps</div>
+                <div>
+                  <span className="mr-2">2.</span> Traps
+                </div>
                 <div>{traps.length}</div>
               </div>
               {traps.map(trap => (

@@ -147,9 +147,9 @@ const Help = () => (
                   sowed with the plants you find.
                 </li>
                 <li>
-                  Tap the green <b>Plant Species</b> button and take a photo of
-                  a plant for the AI to identify. If you already know the plant,
-                  hold the button down and type its name.
+                  Tap the <b>Add Species</b> button and take a photo of a plant
+                  for the AI to identify. If you already know the plant, hold
+                  the button down and type its name.
                 </li>
                 <li>
                   If the AI isn't sure, it shows{' '}
@@ -660,7 +660,7 @@ const Help = () => (
               </p>
               <p>
                 If you know a plant before you take its photo, hold down the
-                green <b>Plant Species</b> button to type its name.
+                <b>Add Species</b> button to type its name.
               </p>
             </div>
           </Collapse>
@@ -731,8 +731,8 @@ const Help = () => (
               <p>
                 Yes. The AI can't identify species until you're back in range,
                 but you can still take photos and record everything. If you know
-                a plant, hold down the green <b>Plant Species</b> button to type
-                its name.
+                a plant, hold down the <b>Add Species</b> button to type its
+                name.
               </p>
               <p>
                 With <b>Identify when reconnected</b> turned on (

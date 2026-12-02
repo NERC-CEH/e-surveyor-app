@@ -435,3 +435,8 @@ ion-toolbar.location-input-attr ion-back-button {
   margin: 0;
   font-weight: 500;
 }
+
+/* fix bg of rounded lists */
+.rounded-list {
+  @apply bg-white;
+}

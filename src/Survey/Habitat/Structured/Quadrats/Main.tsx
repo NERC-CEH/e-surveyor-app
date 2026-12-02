@@ -8,9 +8,9 @@ import { IonItem, IonIcon } from '@ionic/react';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import Sample from 'models/sample';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
+import { commentAttr } from '../../common/plantDetails';
 import {
   bareGroundAttr,
-  commentAttr,
   deadWoodAttr,
   litterThatchAttr,
   mossLiverwortAttr,
@@ -103,6 +103,9 @@ const MainComponent = ({ sample }: Props) => {
   };
 
   const quadrats = sample.samples.slice().sort(byDate);
+  const completeCount = quadrats.filter(
+    quadrat => !quadrat.validateRemote()
+  ).length;
 
   const getQuadrat = (quadratSample: Sample) => (
     <IonItem
@@ -125,8 +128,13 @@ const MainComponent = ({ sample }: Props) => {
       <div className="list">
         <div className="card p-0! overflow-hidden top">
           <div className="list-divider justify-between p-2">
-            <div>Quadrats</div>
-            {sample.samples.length}
+            <div>
+              <span className="mr-2">1.</span> Quadrats
+            </div>
+            <span>
+              {completeCount} of{' '}
+              <span className="font-bold!">{quadrats.length}</span> complete
+            </span>
           </div>
 
           {quadrats.map(getQuadrat)}

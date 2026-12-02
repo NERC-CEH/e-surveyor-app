@@ -87,12 +87,16 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
           </div>
 
           <div className="rounded-list overflow-hidden">
-            <div className="list-divider">Trap photo</div>
+            <div className="list-divider justify-start">
+              <span className="mr-2">1.</span> Photo
+            </div>
             <PhotoPicker model={subSample} />
           </div>
 
           <div className="rounded-list">
-            <div className="list-divider">Trap details</div>
+            <div className="list-divider justify-start">
+              <span className="mr-2">2.</span> Details
+            </div>
             <MenuAttrItem
               routerLink={`${url}/map`}
               value={prettyGridRef}
@@ -168,7 +172,7 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
             onPress={onAddNewSpecies}
             className="bg-secondary-600 mx-auto mt-10"
           >
-            Add species
+            Add Species
           </Button>
         )}
 
@@ -181,7 +185,7 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
 
         {!hasSpecies && !subSample.metadata.nothingCaught && (
           <InfoBackgroundMessage>
-            Your species list is empty. <br /> Tap Add species to take a photo
+            Your species list is empty. <br /> Tap Add Species to take a photo
             of your first beetle.
           </InfoBackgroundMessage>
         )}
@@ -191,6 +195,11 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
           isDisabled={isDisabled}
           disableAI
           onOccurrenceClick={navigateToOccurrence}
+          label={
+            <div>
+              <span className="mr-2">3.</span> Species
+            </div>
+          }
           useNumberedList
         />
       </Main>

@@ -41,7 +41,9 @@ const MainSoilHome = ({ sample, onSampleDelete, onSampleAdd }: Props) => {
       <IonList lines="full">
         <div className="rounded-list">
           <div className="list-divider">
-            <div>Samples</div>
+            <div>
+              <span className="mr-2">2.</span> Samples
+            </div>
             <div>{sample.samples.length}</div>
           </div>
           {samples.map((smp: Sample) => (
@@ -56,7 +58,9 @@ const MainSoilHome = ({ sample, onSampleDelete, onSampleAdd }: Props) => {
     <Main className="pb-ion-25">
       <div className="list">
         <div className="rounded-list">
-          <div className="list-divider">Details</div>
+          <div className="list-divider justify-start">
+            <span className="mr-2">1.</span> Details
+          </div>
           <MenuDateAttr
             label="Date"
             value={sample.data.date}

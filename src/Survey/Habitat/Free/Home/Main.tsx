@@ -36,7 +36,8 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
   const alert = useAlert();
   const { navigate } = useContext(NavContext);
   const mainProps = useHeaderScroll();
-  const { isDisabled } = sample;
+  const { isDisabled, occurrences } = sample;
+  const hasSpecies = occurrences.length > 0;
 
   const navigateToSearch = () => navigate(`${match.url}/taxon`);
 
@@ -86,10 +87,8 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
 
       <div className="list">
         <div className="card top p-0! overflow-hidden">
-          <div className="list-divider justify-between p-2">
-            <div>
-              <span className="mr-2">1.</span> Site
-            </div>
+          <div className="list-divider p-2 justify-start">
+            <span className="mr-2">1.</span> Site
           </div>
           <LocationCard locationId={sample.data.locationId} />
         </div>
@@ -173,14 +172,14 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
           prefix={<IonIcon icon={addCircleOutline} className="size-6" />}
           className="mx-auto mt-7"
         >
-          Plant Species
+          Add Species
         </Button>
       ) : (
         <br />
       )}
 
       <SpeciesList
-        occurrences={sample.occurrences}
+        occurrences={occurrences}
         isDisabled={isDisabled}
         useSpeciesProfile
         showPhoto
@@ -190,7 +189,7 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
           </div>
         }
       >
-        {!!sample.samples.length && (
+        {hasSpecies && (
           <InfoMessage
             color="secondary"
             prefix={
@@ -202,9 +201,9 @@ const HomeMain = ({ sample, photoSelect }: Props) => {
         )}
       </SpeciesList>
 
-      {!sample.samples.length && (
+      {!hasSpecies && (
         <InfoBackgroundMessage>
-          Your species list is empty. <br /> Hold down the Add species button to
+          Your species list is empty. <br /> Hold down the Add Species button to
           list plant species yourself, or tap to take a photo for the AI to
           identify.
         </InfoBackgroundMessage>

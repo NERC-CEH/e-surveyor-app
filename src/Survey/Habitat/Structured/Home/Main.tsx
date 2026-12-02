@@ -73,10 +73,8 @@ const MainComponent = ({ sample, isDisabled, repeatVisit }: Props) => {
 
       <div className="list">
         <div className="card p-0! overflow-hidden top">
-          <div className="list-divider justify-between p-2">
-            <div>
-              <span className="mr-2">1.</span> Site
-            </div>
+          <div className="list-divider p-2 justify-start">
+            <span className="mr-2">1.</span> Site
           </div>
           <LocationCard
             locationId={sample.data.locationId}
@@ -89,10 +87,8 @@ const MainComponent = ({ sample, isDisabled, repeatVisit }: Props) => {
         {!repeatVisit && (
           <>
             <div className="rounded-list">
-              <div className="list-divider justify-between p-2">
-                <div>
-                  <span className="mr-2">2.</span> Survey
-                </div>
+              <div className="list-divider p-2 justify-start">
+                <span className="mr-2">2.</span> Survey
               </div>
 
               <Block

@@ -33,7 +33,9 @@ const OccurrenceMain = ({
       <div className="m-2.5 flex flex-col gap-4 pb-5">
         <div className="rounded-list">
           <div className="list-divider flex items-center justify-between">
-            <span>Photos</span>
+            <div>
+              <span className="mr-2">1.</span> Photos
+            </div>
             {!isDisabled && (
               <Button
                 className="px-2 py-1 text-sm"
@@ -48,13 +50,15 @@ const OccurrenceMain = ({
           </div>
           <PhotoPicker model={occurrence} />
           <InfoMessage inline>
-            Add photos of the same beetle here. Use Add species in the trap to
+            Add photos of the same beetle here. Use Add Species in the trap to
             record another beetle.
           </InfoMessage>
         </div>
 
         <div className="rounded-list">
-          <div className="list-divider">Species Details</div>
+          <div className="list-divider justify-start">
+            <span className="mr-2">2.</span> Details
+          </div>
           <OccurrenceSpeciesRow
             species={occurrence.getSpecies()}
             to={`${url}/species`}

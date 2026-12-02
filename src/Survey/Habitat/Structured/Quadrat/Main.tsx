@@ -29,11 +29,9 @@ import PhotoPicker from 'Components/PhotoPickers/PhotoPicker';
 import GridRefValue from 'Survey/common/Components/GridRefValue';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
+import { commentAttr, countAttr, coverAttr } from '../../common/plantDetails';
 import {
   bareGroundAttr,
-  commentAttr,
-  countAttr,
-  coverAttr,
   deadWoodAttr,
   litterThatchAttr,
   mossLiverwortAttr,
@@ -72,7 +70,7 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
         prefix={<IonIcon icon={addCircleOutline} className="size-6" />}
         className="bg-secondary-600 mx-auto mt-5"
       >
-        Species
+        Add Species
       </Button>
     );
   };
@@ -114,7 +112,9 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
       <StarsBackground />
       <div className="list">
         <div className="card top p-0! overflow-hidden">
-          <div className="list-divider">Quadrat photo</div>
+          <div className="list-divider justify-start">
+            <span className="mr-2">1.</span> Photo
+          </div>
           <PhotoPicker
             model={subSample}
             allowToCrop
@@ -129,15 +129,22 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
         </div>
 
         <div className="rounded-list">
+          <div className="list-divider justify-start">
+            <span className="mr-2">2.</span> Details
+          </div>
           <MenuAttrItem
             routerLink={`${url}/map`}
             value={prettyGridRef}
             icon={locationOutline}
-            label="Location"
+            label="Quadrat Location"
             skipValueTranslation
             disabled={isDisabled}
             lines="full"
           />
+          <InfoMessage inline>
+            Record the exact spot so you can place the quadrat there again on
+            your next visit. This is separate from the site location.
+          </InfoMessage>
           <Block block={commentAttr} {...recordAttrs} />
           {!hasSpecies && (!isDisabled || noPlantsFound) && (
             <Block
@@ -154,7 +161,9 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
 
         <div className="rounded-list">
           <div className="list-divider">
-            <span>Quadrat composition</span>
+            <div>
+              <span className="mr-2">3.</span> Composition
+            </div>
 
             <InfoButtonPopover className="px-2">
               <div className="font-light">
@@ -236,6 +245,11 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
         useSpeciesProfile
         showPhoto
         getItemClassName={getItemClassName}
+        label={
+          <div>
+            <span className="mr-2">3.</span> Species
+          </div>
+        }
       >
         {hasSpecies && !subSample.isDisabled && (
           <InfoMessage
@@ -251,7 +265,7 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
 
       {!hasSpecies && !noPlantsFound && (
         <InfoBackgroundMessage>
-          Your species list is empty. <br /> Hold down the Add species button to
+          Your species list is empty. <br /> Hold down the Add Species button to
           list plant species yourself, or tap to take a photo for the AI to
           identify.
         </InfoBackgroundMessage>

@@ -12,7 +12,6 @@ import {
   ChoiceInputConf,
   dateFormatISO,
   NumberInputConf,
-  TextInputConf,
   type SampleSubmission,
 } from 'common/flumens';
 import squareIcon from 'common/images/square.svg';
@@ -25,6 +24,7 @@ import {
   attachClassifierResults,
   Survey,
 } from 'Survey/common/config';
+import { countAttr } from '../common/plantDetails';
 
 const getHabitats = (name: string) => ({ value: name, id: name });
 const agriEnvironmentHabitats = schemeHabitats.AES.sort().map(getHabitats);
@@ -45,24 +45,6 @@ export const surveyProtocolAttr = {
   ],
 } as const satisfies ChoiceInputConf;
 
-export const countAttr = {
-  id: 'occAttr:1268',
-  type: 'numberInput',
-  title: 'Total individuals',
-  appearance: 'counter',
-  validation: { min: 0, max: 1000 },
-} as const satisfies NumberInputConf;
-
-export const coverAttr = {
-  id: 'occAttr:1269',
-  type: 'numberInput',
-  title: 'Estimated cover',
-  appearance: 'counter',
-  suffix: '%',
-  placeholder: '0',
-  validation: { min: 0, max: 100 },
-} as const satisfies NumberInputConf;
-
 export const noPlantsFoundBlock = {
   id: 'noPlantsFound', // TODO: Set up a warehouse sample attribute for empty quadrats.
   type: 'yesNoInput',
@@ -72,14 +54,6 @@ export const noPlantsFoundBlock = {
     'An empty quadrat is still a result. Tick this to record that you found no plants.',
   prefix: <IonIcon icon={leafOutline} className="size-6" />,
 } as const satisfies YesNoInputConf;
-
-export const commentAttr = {
-  id: 'comment',
-  type: 'textInput',
-  title: 'Comment',
-  appearance: 'multiline',
-  placeholder: 'Enter comment details',
-} as const satisfies TextInputConf;
 
 export const vegetationCompAttr = {
   id: 'smpAttr:2090',

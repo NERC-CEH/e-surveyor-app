@@ -55,7 +55,7 @@ const OccurrenceController = () => {
 
   return (
     <Page id="survey-moth-occurrence" className="theme-ecosystem">
-      <Header title="Occurrence" />
+      <Header title="Moth" />
       <Main
         occurrence={occurrence}
         isDisabled={isDisabled}

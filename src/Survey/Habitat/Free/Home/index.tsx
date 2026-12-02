@@ -1,4 +1,3 @@
-import { useContext } from 'react';
 import { observer } from 'mobx-react';
 import { useRouteMatch } from 'react-router-dom';
 import {
@@ -6,11 +5,9 @@ import {
   Header,
   device,
   useAlert,
-  ModelValidationMessage,
   captureImage,
   useSample,
 } from '@flumens';
-import { NavContext } from '@ionic/react';
 import appModel from 'models/app';
 import Media from 'models/image';
 import Sample from 'models/sample';
@@ -18,6 +15,7 @@ import useHeaderScroll from 'helpers/useHeaderScroll';
 import { usePromptImageSource } from 'Components/PhotoPickers/PhotoPicker';
 import HeaderButton from 'Survey/common/Components/HeaderButton';
 import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
+import useFinishSurveyWithReport from 'Survey/common/useFinishSurveyWithReport';
 import Main from './Main';
 
 type URL = string;
@@ -92,17 +90,14 @@ const showFirstPhotoTip = (alert: ReturnType<typeof useAlert>) => {
 
 const HomeController = () => {
   const match = useRouteMatch();
-  const { navigate } = useContext(NavContext);
   const alert = useAlert();
   const promptImageSource = usePromptImageSource();
   const { isScrolled } = useHeaderScroll();
 
-  const navToReport = async () => {
-    navigate(`${match.url}/report`);
-  };
-
   const { sample } = useSample<Sample>();
   if (!sample) throw new Error('Sample is missing');
+
+  const onFinish = useFinishSurveyWithReport(sample, `${match.url}/report`);
 
   const attachImages = async (photoURLs: URL[]) => {
     // eslint-disable-next-line no-restricted-syntax
@@ -139,62 +134,12 @@ const HomeController = () => {
     attachImages(photoURLs);
   };
 
-  const onFinish = async () => {
-    const invalids = sample.validateRemote();
-    if (invalids) {
-      const hasUnidentified = (value: unknown): boolean => {
-        if (!value || typeof value !== 'object') return false;
-
-        const validation = value as {
-          attributes?: { errors?: unknown };
-          models?: Record<string, unknown>;
-        };
-        if (
-          Array.isArray(validation.attributes?.errors) &&
-          validation.attributes.errors.includes('Plant has not been identified')
-        )
-          return true;
-
-        return Object.values(validation.models || {}).some(hasUnidentified);
-      };
-
-      if (hasUnidentified(invalids)) {
-        alert({
-          header: "Some of photos you have taken haven't been identified",
-          message:
-            'You can identify them yourself by tapping the species photo and searching for the known species, or wait until you have phone signal, when the AI will identify them for you.',
-          buttons: [
-            {
-              text: 'Got it',
-              role: 'cancel',
-            },
-          ],
-        });
-        return;
-      }
-
-      alert({
-        header: 'Survey incomplete',
-        message: <ModelValidationMessage {...invalids} />,
-        buttons: [{ text: 'Got it', role: 'cancel' }],
-      });
-      return;
-    }
-    sample.metadata.saved = true;
-    await sample.save();
-
-    appModel.data['draftId:habitat-free'] = '';
-    navToReport();
-  };
-
-  const isInvalid = sample.validateRemote();
-
   const finishButton = sample.isSynchronising ? null : (
     <HeaderButton
-      onClick={sample.metadata.saved ? navToReport : onFinish}
-      isInvalid={!!isInvalid}
+      onClick={onFinish}
+      isInvalid={!sample.isUploaded && !!sample.validateRemote()}
     >
-      {sample.metadata.saved ? 'Report' : 'Finish'}
+      {sample.isUploaded ? 'Report' : 'Finish'}
     </HeaderButton>
   );
 

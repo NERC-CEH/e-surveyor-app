@@ -9,6 +9,7 @@ import {
   Survey,
   seedmixGroupAttr,
 } from 'Survey/common/config';
+import { countAttr } from '../common/plantDetails';
 
 export { seedmixGroupAttr, seededAttr } from 'Survey/common/config';
 
@@ -47,7 +48,7 @@ const survey = {
         .safeParse(data.taxon).error,
 
     create({ photo }) {
-      const occ = new Occurrence({});
+      const occ = new Occurrence({ data: { [countAttr.id]: 1 } });
 
       if (photo) occ.media.push(photo);
 

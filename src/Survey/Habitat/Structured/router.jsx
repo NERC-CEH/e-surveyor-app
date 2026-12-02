@@ -4,8 +4,9 @@ import Locations from 'Components/Locations';
 import ModelLocationMap from 'Survey/common/Components/ModelLocationMap';
 import StartNewSurvey from 'Survey/common/Components/StartNewSurvey';
 import TaxonSearch from 'Survey/common/Components/TaxonSearch';
+import Report from '../Report';
+import Occurrence from '../common/PlantOccurrence';
 import Home from './Home';
-import Occurrence from './Occurrence';
 import Quadrat from './Quadrat';
 import Quadrats from './Quadrats';
 import survey from './config';
@@ -33,6 +34,7 @@ const routes = [
     `${baseURL}/:smpId/quadrats/quadrat/:subSmpId/species/:occId/taxon`,
     TaxonSearch,
   ],
+  [`${baseURL}/:smpId/report`, Report],
 ].map(([route, component]) => (
   <Route key={route} exact path={route} component={component} />
 ));

@@ -22,7 +22,9 @@ const SampleHome = () => {
       <Main>
         <div className="flex flex-column gap-3">
           <div className="rounded-list">
-            <div className="list-divider">Details</div>
+            <div className="list-divider justify-start">
+              <span className="mr-2">1.</span> Details
+            </div>
             <MenuAttrItem
               routerLink={`${url}/location`}
               icon={locationOutline}
@@ -35,7 +37,9 @@ const SampleHome = () => {
           </div>
 
           <div className="rounded-list">
-            <div className="list-divider">Surveys</div>
+            <div className="list-divider justify-start">
+              <span className="mr-2">2.</span> Surveys
+            </div>
             <IonItem routerLink={`${url}/vsa`}>
               <IonIcon src={field} slot="start" />
               <IonLabel>Visual Soil Assessment</IonLabel>

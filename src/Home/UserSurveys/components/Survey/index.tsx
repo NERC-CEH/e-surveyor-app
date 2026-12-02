@@ -122,7 +122,7 @@ const Survey = ({ sample, uploadIsPrimary, onDelete }: Props) => {
       );
     }
 
-    const showSpeciesLength = sample.samples.length;
+    const speciesCount = sample.occurrences.length;
 
     return (
       <div className="species-info">
@@ -131,13 +131,13 @@ const Survey = ({ sample, uploadIsPrimary, onDelete }: Props) => {
         <h4 className="flex items-center gap-2">
           {sample.data.name}
 
-          {!!showSpeciesLength && (
+          {speciesCount > 0 && (
             <Badge
               skipTranslation
               className="py-[3px] text-sm"
               prefix={<IonIcon icon={flowerIcon} />}
             >
-              {showSpeciesLength}
+              {speciesCount}
             </Badge>
           )}
         </h4>

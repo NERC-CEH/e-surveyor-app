@@ -79,6 +79,7 @@ const SpeciesProfile = ({ occurrence, onClose }: Props) => {
               Reidentify
             </Button>
             <SpeciesList
+              className="overflow-hidden rounded-md border border-neutral-300"
               isIdentifying={occurrence.isIdentifying}
               taxon={occurrence.data.taxon}
             />

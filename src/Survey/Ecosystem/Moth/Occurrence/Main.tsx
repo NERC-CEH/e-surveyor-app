@@ -32,7 +32,9 @@ const OccurrenceMain = ({
         <div className="list gap-4">
           <div className="rounded-list rounded-lg overflow-hidden">
             <div className="list-divider flex items-center justify-between">
-              <span>Photos</span>
+              <div>
+                <span className="mr-2">1.</span> Photos
+              </div>
               {!isDisabled && (
                 <Button
                   className="px-2 py-1 text-sm"
@@ -49,6 +51,9 @@ const OccurrenceMain = ({
           </div>
 
           <div className="rounded-list rounded-lg overflow-hidden">
+            <div className="list-divider justify-start">
+              <span className="mr-2">2.</span> Details
+            </div>
             <OccurrenceSpeciesRow
               species={species}
               to={`${url}/species`}
