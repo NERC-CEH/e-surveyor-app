@@ -21,7 +21,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'APP_BUILD=test npx webpack serve --port 8100',
+    command:
+      'APP_BUILD=test npx webpack serve --port 8100 --no-hot --no-live-reload',
     url: 'http://localhost:8100',
     reuseExistingServer: !process.env.CI,
   },

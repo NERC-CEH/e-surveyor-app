@@ -7,14 +7,7 @@ import {
   openOutline,
 } from 'ionicons/icons';
 import { useRouteMatch } from 'react-router';
-import {
-  Block,
-  Button,
-  InfoMessage,
-  Main,
-  MenuAttrItem,
-  type ChoiceValues,
-} from '@flumens';
+import { Block, Button, Main, MenuAttrItem, type ChoiceValues } from '@flumens';
 import { IonIcon, NavContext } from '@ionic/react';
 import InfoBackgroundMessage from 'common/Components/InfoBackgroundMessage';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
@@ -116,9 +109,6 @@ const TrapMain = ({ subSample, onAddNewSpecies, isDisabled }: Props) => {
                 subSample.save();
               }}
             />
-            <InfoMessage inline>
-              How many days the trap was left out before you emptied it.
-            </InfoMessage>
             <Block
               block={trapDaysAttr}
               {...recordAttrs}

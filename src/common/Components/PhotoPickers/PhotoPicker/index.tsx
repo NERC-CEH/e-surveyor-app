@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
 import {
   PhotoPicker,
+  InfoMessage,
   ImageCropper,
   captureImage,
   useToast,
@@ -159,8 +160,8 @@ const AppPhotoPicker = ({
     setEditImage(media);
   };
 
-  const isDisabled =
-    model instanceof Occurrence ? model.parent?.isDisabled : model.isDisabled;
+  const isOccurrence = model instanceof Occurrence;
+  const isDisabled = isOccurrence ? model.parent?.isDisabled : model.isDisabled;
 
   const allowToEdit = allowToCrop && !isDisabled;
 
@@ -182,6 +183,11 @@ const AppPhotoPicker = ({
         }}
         isDisabled={isDisabled}
       />
+      {isOccurrence && !isDisabled && (
+        <InfoMessage inline>
+          Add 3 photos from different angles for more accurate identification.
+        </InfoMessage>
+      )}
 
       {allowToEdit && (
         <ImageCropper

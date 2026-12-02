@@ -68,9 +68,11 @@ const Controller = () => {
       <Header title="Species" />
       <Main>
         <TaxonSearch onSpeciesSelected={onSpeciesSelected}>
-          <TaxonSuggestions taxon={currentTaxon} onSelect={onSelect}>
+          <TaxonSuggestions taxon={currentTaxon} onSelect={onSelect} />
+          <div className="rounded-list mx-2">
             <IonItem
               button
+              lines="full"
               disabled={model.isDisabled}
               onClick={() =>
                 onSelect({
@@ -86,7 +88,7 @@ const Controller = () => {
               Your record stays unidentified, with its photos available for
               verifiers to check after upload.
             </InfoMessage>
-          </TaxonSuggestions>
+          </div>
         </TaxonSearch>
       </Main>
     </Page>

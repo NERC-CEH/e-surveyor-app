@@ -5,6 +5,7 @@ import { Button, dateFormatGB } from '@flumens';
 import { IonIcon } from '@ionic/react';
 import samples, { byDate } from 'models/collections/samples';
 import type Sample from 'models/sample';
+import repeatedLocationsBlock from 'Survey/common/repeatedLocations';
 import LastVisitModal from './LastVisitModal';
 
 export function canChooseRepeatVisit(sample: Sample) {
@@ -24,7 +25,7 @@ export function getLastVisit(sample: Sample) {
     visit.cid !== sample.cid &&
     visit.data.surveyId === sample.data.surveyId &&
     !!visit.data.training === !!sample.data.training &&
-    (visit.metadata.saved || visit.isUploaded) &&
+    !!visit.id &&
     visit.samples.length > 0 &&
     visit.data.locationId === sample.data.locationId;
 
@@ -39,6 +40,7 @@ export function copyVisitLocations(sample: Sample, lastVisit: Sample) {
     create({ surveySample: sample, location: data.location ?? null })
   );
   sample.samples.push(...subSamples);
+  sample.metadata[repeatedLocationsBlock.id] = lastVisit.id;
 }
 
 type Props = {

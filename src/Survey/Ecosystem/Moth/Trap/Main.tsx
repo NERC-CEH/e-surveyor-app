@@ -1,6 +1,10 @@
 import { useContext } from 'react';
 import { observer } from 'mobx-react';
-import { cameraOutline, locationOutline } from 'ionicons/icons';
+import {
+  cameraOutline,
+  informationCircleOutline,
+  locationOutline,
+} from 'ionicons/icons';
 import { useRouteMatch } from 'react-router';
 import {
   Main,
@@ -9,6 +13,7 @@ import {
   MenuAttrItem,
   MenuAttrItemFromModel,
   InfoMessage,
+  type ChoiceValues,
 } from '@flumens';
 import { IonIcon, NavContext } from '@ionic/react';
 import PhotoPicker from 'common/Components/PhotoPickers/PhotoPicker';
@@ -21,20 +26,23 @@ import MenuDateAttr from 'Survey/common/Components/MenuDateAttr';
 import SpeciesList from 'Survey/common/Components/SpeciesList';
 import StarsBackground from 'Survey/common/Components/StarsBackground';
 import UploadedRecordInfoMessage from 'Survey/common/Components/UploadedRecordInfoMessage';
-import { noMothsCaughtBlock } from '../config';
+import { noMothsCaughtBlock, trapLightTypeAttr } from '../config';
 
 type Props = {
   sample: Sample;
   onAddSpecies: () => void;
+  onShowTips: () => void;
 };
 
-const TrapMain = ({ sample, onAddSpecies }: Props) => {
+const TrapMain = ({ sample, onAddSpecies, onShowTips }: Props) => {
   const { isDisabled } = sample;
   const { url } = useRouteMatch();
   const { navigate } = useContext(NavContext);
   const mainProps = useHeaderScroll();
 
   const hasSpecies = !!sample.occurrences.length;
+  const showNoMothsCaught =
+    !hasSpecies && (!isDisabled || sample.metadata.nothingCaught);
 
   const navigateToOccurrence = (model: Sample | Occurrence) => {
     if (isDisabled || !(model instanceof Occurrence)) return;
@@ -49,7 +57,24 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
       </StarsBackground>
 
       <div className="list">
-        <div className="rounded-list card top p-0! overflow-hidden">
+        <div className="card top p-0! overflow-hidden">
+          <Button
+            onPress={onShowTips}
+            aria-haspopup="dialog"
+            prefix={
+              <IonIcon
+                icon={informationCircleOutline}
+                className="size-6"
+                aria-hidden="true"
+              />
+            }
+            className="w-full text-left bg-white!"
+          >
+            Tips and tricks
+          </Button>
+        </div>
+
+        <div className="rounded-list card p-0! overflow-hidden">
           <div className="list-divider p-2 justify-start">
             <span className="mr-2">1.</span> Photo
           </div>
@@ -89,14 +114,25 @@ const TrapMain = ({ sample, onAddSpecies }: Props) => {
               which the trap was put out.
             </InfoMessage>
           )}
+          <Block
+            block={trapLightTypeAttr}
+            record={sample.metadata}
+            isDisabled={isDisabled}
+            onChange={(
+              value: ChoiceValues<typeof trapLightTypeAttr.choices>
+            ) => {
+              sample.metadata.trapLightType = value;
+              sample.save();
+            }}
+          />
           <MenuAttrItemFromModel
             model={sample}
             attr="comment"
             skipValueTranslation
             disabled={isDisabled}
-            lines="none"
+            lines="full"
           />
-          {!hasSpecies && (!isDisabled || sample.metadata.nothingCaught) && (
+          {showNoMothsCaught && (
             <Block
               block={noMothsCaughtBlock}
               record={sample.metadata}

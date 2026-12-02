@@ -1,25 +1,16 @@
-import { useState, type ReactNode } from 'react';
-import { observer } from 'mobx-react';
+import type { ReactNode } from 'react';
 import {
   cameraOutline,
   chevronDownOutline,
   closeOutline,
 } from 'ionicons/icons';
-import {
-  IonContent,
-  IonIcon,
-  IonModal,
-  useIonViewDidEnter,
-} from '@ionic/react';
+import { IonContent, IonIcon, IonModal } from '@ionic/react';
 import { Button } from 'common/flumens';
-import type Sample from 'models/sample';
 import deleteImage from './delete.png';
 import moth1Image from './moth1.png';
 import moth2Image from './moth2.png';
 
 const INITIAL_BREAKPOINT = 0.85;
-// Session-only: revisiting any trap in this survey must not repeat the tips.
-const shownSurveys = new WeakSet<Sample>();
 
 const RecordingTip = ({
   title,
@@ -41,25 +32,16 @@ const RecordingTip = ({
   </details>
 );
 
-type Props = { sample: Sample };
+type Props = { isOpen: boolean; onClose: () => void };
 
-const IntroModal = ({ sample }: Props) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  useIonViewDidEnter(() => {
-    if (sample.isDisabled || shownSurveys.has(sample)) return;
-
-    shownSurveys.add(sample);
-    setIsOpen(true);
-  }, [sample]);
-
+function IntroModal({ isOpen, onClose }: Props) {
   return (
     <IonModal
       isOpen={isOpen}
       breakpoints={[0, INITIAL_BREAKPOINT, 1]}
       initialBreakpoint={INITIAL_BREAKPOINT}
       expandToScroll={false}
-      onDidDismiss={() => setIsOpen(false)}
+      onDidDismiss={onClose}
       aria-label="Recording tips"
       className="theme-ecosystem [--background:var(--ion-page-background)] [--backdrop-opacity:0.7]!"
     >
@@ -69,7 +51,7 @@ const IntroModal = ({ sample }: Props) => {
           fill="clear"
           shape="round"
           aria-label="Close recording tips"
-          onPress={() => setIsOpen(false)}
+          onPress={onClose}
           className="h-11 w-11 p-0"
         >
           <IonIcon icon={closeOutline} className="size-6" aria-hidden="true" />
@@ -137,6 +119,6 @@ const IntroModal = ({ sample }: Props) => {
       </IonContent>
     </IonModal>
   );
-};
+}
 
-export default observer(IntroModal);
+export default IntroModal;

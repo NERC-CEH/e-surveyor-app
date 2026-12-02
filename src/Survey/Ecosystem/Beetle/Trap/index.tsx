@@ -13,6 +13,7 @@ import appModel from 'models/app';
 import Media from 'models/image';
 import type Sample from 'models/sample';
 import { usePromptImageSource } from 'Components/PhotoPickers/PhotoPicker';
+import TrapFinishButton from 'Survey/common/Components/TrapFinishButton';
 import Main from './Main';
 
 type URL = string;
@@ -110,6 +111,7 @@ const TrapController = () => {
     <Page id="transect-trap" className="theme-ecosystem">
       <Header
         title={subSample.getPrettyName()}
+        rightSlot={<TrapFinishButton trap={subSample} />}
         className={`stars-background-header ${isScrolled ? 'header-scrolled' : ''}`}
       />
       <Main

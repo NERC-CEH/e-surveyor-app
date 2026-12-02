@@ -71,6 +71,18 @@ describe('moth trap catch', () => {
 });
 
 describe('moth trap date', () => {
+  it('defaults to the previous local calendar day across a month boundary', () => {
+    // Given
+    jest.useFakeTimers({ now: new Date(2026, 11, 1, 0, 30) });
+
+    // When
+    const trap = survey.smp.create({ location: trapLocation });
+    jest.useRealTimers();
+
+    // Then
+    expect(trap.data.date).toBe('2026-11-30');
+  });
+
   it.each([undefined, null, ''])(
     'rejects a survey with a missing trap date: %p',
     date => {

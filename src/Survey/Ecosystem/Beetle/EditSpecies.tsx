@@ -51,7 +51,8 @@ const EditSpecies = () => {
       <Header title="Species" />
       <Main>
         <TaxonSearch list="beetles" onSpeciesSelected={onSelect}>
-          <TaxonSuggestions taxon={currentTaxon} onSelect={saveTaxon}>
+          <TaxonSuggestions taxon={currentTaxon} onSelect={saveTaxon} />
+          <div className="rounded-list mx-2">
             <IonItem
               button
               disabled={subSample.isDisabled}
@@ -61,6 +62,7 @@ const EditSpecies = () => {
             </IonItem>
             <IonItem
               button
+              lines="full"
               disabled={subSample.isDisabled}
               onClick={() => onSelect(UNKNOWN_BEETLE)}
             >
@@ -70,7 +72,7 @@ const EditSpecies = () => {
               Your record stays unidentified, with its photos available for
               verifiers to check after upload.
             </InfoMessage>
-          </TaxonSuggestions>
+          </div>
         </TaxonSearch>
       </Main>
     </Page>

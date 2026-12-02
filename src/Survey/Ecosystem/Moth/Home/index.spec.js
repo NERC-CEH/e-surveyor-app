@@ -7,6 +7,7 @@ import appModel from 'models/app';
 import samples from 'models/collections/samples';
 import { useValidateCheck } from 'models/sample';
 import { useUserStatusCheck } from 'models/user';
+import repeatedLocationsBlock from 'Survey/common/repeatedLocations';
 import Controller from '.';
 import Main from './Main';
 
@@ -282,6 +283,8 @@ describe('moth repeat visits', () => {
     sample.getSurvey = () => ({ smp: { create: createTrap } });
     lastVisit = {
       cid: 'last-visit',
+      id: '12345',
+      isUploaded: true,
       data: { ...sample.data, date: '2026-05-02' },
       metadata: { saved: true },
       samples: [{ data: { location } }, { data: {} }],
@@ -289,7 +292,7 @@ describe('moth repeat visits', () => {
     samples.push(lastVisit);
   });
 
-  it('uses the most recent finished visit at the selected site', () => {
+  it('uses the most recent uploaded visit with a sample ID at the selected site', () => {
     // Given
     samples.push(
       { ...lastVisit, data: { ...lastVisit.data, date: '2026-05-01' } },
@@ -308,7 +311,13 @@ describe('moth repeat visits', () => {
       {
         ...lastVisit,
         data: { ...lastVisit.data, date: '2026-05-03' },
-        metadata: {},
+        id: undefined,
+        isUploaded: false,
+      },
+      {
+        ...lastVisit,
+        data: { ...lastVisit.data, date: '2026-05-04' },
+        id: undefined,
       }
     );
 
@@ -328,6 +337,7 @@ describe('moth repeat visits', () => {
 
     // Then
     expect(sample.metadata.repeatVisitChosen).toBe(true);
+    expect(sample.metadata[repeatedLocationsBlock.id]).toBeUndefined();
     expect(sample.samples).toHaveLength(0);
     expect(sample.save).toHaveBeenCalledTimes(1);
     expect(lastVisit.metadata).toEqual({ saved: true });
@@ -347,6 +357,7 @@ describe('moth repeat visits', () => {
       [{ surveySample: sample, location: null }],
     ]);
     expect(sample.samples).toHaveLength(2);
+    expect(sample.metadata[repeatedLocationsBlock.id]).toBe(lastVisit.id);
     expect(sample.metadata.repeatVisitChosen).toBe(true);
     expect(sample.save).toHaveBeenCalledTimes(1);
     expect(renderRepeatCard()).toBeUndefined();

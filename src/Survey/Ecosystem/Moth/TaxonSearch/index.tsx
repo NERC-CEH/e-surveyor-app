@@ -52,9 +52,11 @@ const MothTaxonSearch = () => {
       <Header title="Species" />
       <Main>
         <TaxonSearch list="moths" onSpeciesSelected={onSpeciesSelected}>
-          <TaxonSuggestions taxon={currentTaxon} onSelect={onSelect}>
+          <TaxonSuggestions taxon={currentTaxon} onSelect={onSelect} />
+          <div className="rounded-list mx-2">
             <IonItem
               button
+              lines="full"
               disabled={sample.isDisabled}
               onClick={() =>
                 onSelect({
@@ -72,7 +74,7 @@ const MothTaxonSearch = () => {
               Your record stays unidentified, with its photos available for
               verifiers to check after upload.
             </InfoMessage>
-          </TaxonSuggestions>
+          </div>
         </TaxonSearch>
       </Main>
     </Page>

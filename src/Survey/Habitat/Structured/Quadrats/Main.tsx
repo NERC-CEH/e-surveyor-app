@@ -128,9 +128,7 @@ const MainComponent = ({ sample }: Props) => {
       <div className="list">
         <div className="card p-0! overflow-hidden top">
           <div className="list-divider justify-between p-2">
-            <div>
-              <span className="mr-2">1.</span> Quadrats
-            </div>
+            <div>Quadrats</div>
             <span>
               {completeCount} of{' '}
               <span className="font-bold!">{quadrats.length}</span> complete

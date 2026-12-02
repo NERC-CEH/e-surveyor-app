@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import type { Suggestion, Taxon } from 'models/occurrence';
@@ -8,11 +7,10 @@ import { MachineInvolvement } from 'Survey/common/config';
 type Props = {
   taxon?: Taxon;
   onSelect: (taxon: Taxon) => void;
-  children?: ReactNode;
 };
 
-const TaxonSuggestions = ({ taxon, onSelect, children }: Props) => {
-  if (!children && !hasSpeciesSuggestions(taxon)) return null;
+const TaxonSuggestions = ({ taxon, onSelect }: Props) => {
+  if (!hasSpeciesSuggestions(taxon)) return null;
 
   const acceptSuggestion = (selected: Suggestion) => {
     const { commonNames, ...suggestion } = toJS(selected);
@@ -35,7 +33,6 @@ const TaxonSuggestions = ({ taxon, onSelect, children }: Props) => {
   return (
     <div className="mx-2.5 mb-2 overflow-hidden rounded-lg border border-neutral-300">
       <SpeciesList suggestionsOnly taxon={taxon} onSelect={acceptSuggestion} />
-      {children}
     </div>
   );
 };

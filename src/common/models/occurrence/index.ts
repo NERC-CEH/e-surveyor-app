@@ -8,9 +8,7 @@ import {
 import config from 'common/config';
 import blackListedData from 'common/data/cacheRemote/uksi_plants_blacklist.json';
 import beetleSurveyConfig from 'Survey/Ecosystem/Beetle/config';
-import mothSurveyConfig, {
-  UNKNOWN_SPECIES,
-} from 'Survey/Ecosystem/Moth/config';
+import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
 import {
   MachineInvolvement,
   occurrenceAbundanceAttr,
@@ -145,6 +143,11 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
     const isNonUKSpecies = !Number.isFinite(topSuggestion?.warehouseId);
     if (!topSuggestion || isNonUKSpecies) return;
 
+    if (topSuggestion.probability < config.possibleThreshold) {
+      delete this.data.taxon;
+      return;
+    }
+
     const taxon: Taxon = {
       probability: topSuggestion.probability,
       warehouseId: topSuggestion.warehouseId,
@@ -202,8 +205,11 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
     this.media.forEach(attachSpecies);
 
     const topSuggestion = cleanSuggestions[0];
-    if (!topSuggestion) {
-      this.data.taxon = undefined;
+    if (
+      !topSuggestion ||
+      topSuggestion.probability < config.possibleThreshold
+    ) {
+      delete this.data.taxon;
       return;
     }
 
@@ -258,11 +264,7 @@ export default class Occurrence extends OccurrenceOriginal<Data> {
       isNonUKSpecies ||
       topSuggestion.probability < config.possibleThreshold
     ) {
-      this.data.taxon = {
-        ...UNKNOWN_SPECIES,
-        version: classifierVersion,
-        suggestions: suggestions.filter(sp => Number.isFinite(sp.warehouseId)),
-      };
+      delete this.data.taxon;
       return;
     }
 

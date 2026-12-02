@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import {
-  longPress,
+  openManualSpeciesSearch,
   openSurvey,
   selectSpecies,
   selectSite,
@@ -16,8 +16,8 @@ async function addTrap(page: Page, expectTips = true) {
   const trap = page.locator('#survey-moth-trap');
   await expect(trap).toBeVisible();
   await expect(
-    trap.getByRole('button', { name: 'Done', exact: true })
-  ).toHaveCount(0);
+    trap.getByRole('button', { name: 'Finish', exact: true })
+  ).toBeVisible();
   const tips = page.locator('ion-modal[aria-label="Recording tips"]');
 
   if (expectTips) {
@@ -67,12 +67,7 @@ test('uses one videos route before and during a moth survey', async ({
   await expect(homePage.locator('#survey-moth-trap')).toBeVisible();
   const trapURL = homePage.url();
   const tips = homePage.locator('ion-modal[aria-label="Recording tips"]');
-  await tips
-    .getByRole('button', { name: 'How-to videos', exact: true })
-    .click();
-  await expect(homePage).toHaveURL(/\/survey\/ecosystem\/moth\/videos$/);
-  await expect(videos).toBeVisible();
-  await videos.getByRole('button', { name: 'Back', exact: true }).click();
+  await tips.getByRole('button', { name: 'Close recording tips' }).click();
   await expect(homePage).toHaveURL(trapURL);
   await expect(tips).toBeHidden();
   await homePage
@@ -91,7 +86,7 @@ test('uses one videos route before and during a moth survey', async ({
   ).toBeVisible();
 });
 
-test('shows recording tips once for a single trap and again in a new app session', async ({
+test('shows recording tips automatically only once across app sessions', async ({
   homePage,
 }) => {
   await openSurvey(homePage, 'ecosystem', 'Moths');
@@ -113,27 +108,17 @@ test('shows recording tips once for a single trap and again in a new app session
   await waitForStoredData(homePage, 'samplesStore', sampleId, {
     samples: [expect.anything()],
   });
+  await waitForStoredData(homePage, 'mainStore', 'app', {
+    showMothRecordingTips: false,
+  });
   await homePage.reload();
+  await expect(trap).toBeVisible();
+  await expect(tips).toBeHidden();
+  await trap
+    .getByRole('button', { name: 'Tips and tricks', exact: true })
+    .click();
   await expect(tips).toBeVisible();
-  const title = tips.getByRole('heading', {
-    name: 'Recording tips',
-    exact: true,
-  });
-  await expect(title).toHaveCSS('font-weight', '700');
-  await expect(title).toHaveCSS('font-size', '20px');
-
-  const photoHeading = tips.getByRole('heading', {
-    name: 'Photographing moths',
-    exact: true,
-  });
-  const addingPhoto = tips.getByText('Adding a photo', { exact: true });
-
-  for (const heading of [photoHeading, addingPhoto]) {
-    await expect(heading).toHaveCSS('font-weight', '400');
-    await expect(heading).toHaveCSS('font-size', '18px');
-  }
-
-  await addingPhoto.click();
+  await tips.getByText('Adding a photo', { exact: true }).click();
   await expect(
     tips.getByText('Tap to take a photo. Long press to search for a species.')
   ).toBeVisible();
@@ -141,6 +126,34 @@ test('shows recording tips once for a single trap and again in a new app session
     .getByRole('button', { name: 'Close recording tips', exact: true })
     .click();
   await expect(tips).toBeHidden();
+});
+
+test('offers three light types and saves the trap selection', async ({
+  homePage,
+}) => {
+  await openSurvey(homePage, 'ecosystem', 'Moths');
+  const trap = await addTrap(homePage);
+  const surveyURL = homePage.url().split('/trap/')[0];
+  const sampleId = surveyURL.split('/').pop()!;
+  const lightType = trap.getByRole('button', { name: /Light type/ });
+
+  await lightType.click();
+  await expect(homePage.getByRole('option')).toHaveText([
+    'MV light',
+    'LED light',
+    'Actinic light',
+  ]);
+  await homePage.getByRole('option', { name: 'LED light' }).click();
+  await waitForStoredData(homePage, 'samplesStore', sampleId, {
+    samples: [
+      expect.objectContaining({
+        metadata: expect.objectContaining({ trapLightType: 'led' }),
+      }),
+    ],
+  });
+
+  await homePage.reload();
+  await expect(lightType).toContainText('LED light');
 });
 
 test('shows a correctly themed inert Add species button in the recording tips', async ({
@@ -225,7 +238,7 @@ test('requires photos for manually selected moths before finishing', async ({
     exact: true,
   });
 
-  await longPress(addSpecies);
+  await openManualSpeciesSearch(addSpecies);
   await expect(homePage.locator('#moth-taxon-search')).toBeVisible();
   await homePage
     .locator('#moth-taxon-search')
@@ -236,7 +249,7 @@ test('requires photos for manually selected moths before finishing', async ({
   ).toBeVisible();
 
   for (const scientificName of ['Noctua pronuba', 'Noctua comes']) {
-    await longPress(addSpecies);
+    await openManualSpeciesSearch(addSpecies);
     await selectSpecies(homePage, 'Noctua', new RegExp(scientificName));
     await expect(trap.getByText(scientificName, { exact: true })).toBeVisible();
   }
@@ -267,11 +280,10 @@ test('requires photos for manually selected moths before finishing', async ({
       }),
     ],
   });
-  await trap.getByRole('button', { name: 'Back', exact: true }).click();
-  await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(homePage.getByRole('alertdialog')).toContainText(
-    'Please add at least one photo of the moth.'
-  );
+  await trap.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect(
+    homePage.getByRole('alertdialog', { name: 'Trap incomplete' })
+  ).toContainText('Please add at least one photo of the moth.');
   await expect(homePage.locator('#survey-moth-report')).toHaveCount(0);
 });
 
@@ -300,9 +312,12 @@ test('stores multiple trap photos separately from species records', async ({
   homePage,
 }) => {
   await openSurvey(homePage, 'ecosystem', 'Moths');
+  await expect(homePage.locator('#survey-moth-home')).toBeVisible();
   const sampleId = homePage.url().split('/').pop()!;
   const trap = await addTrap(homePage);
-  await expect(trap.getByText('Trap photo', { exact: true })).toBeVisible();
+  await expect(
+    trap.locator('.list-divider').filter({ hasText: 'Photo' })
+  ).toBeVisible();
   await trap.locator('.photo-picker').getByRole('button').click();
 
   const chooser = homePage.waitForEvent('filechooser');
@@ -326,27 +341,27 @@ test('stores multiple trap photos separately from species records', async ({
   });
 
   await homePage.reload();
-  await homePage
-    .locator('ion-modal[aria-label="Recording tips"]')
-    .getByRole('button', { name: 'Close recording tips', exact: true })
-    .click();
   await expect(photos).toHaveCount(2);
 });
 
-test('edits the date on traps and defaults the survey date to today', async ({
+test('defaults the trap date to yesterday and the survey date to today', async ({
   homePage,
 }) => {
   await openSurvey(homePage, 'ecosystem', 'Moths');
   await selectSite(homePage);
   const survey = homePage.locator('#survey-moth-home');
   const sampleId = homePage.url().split('/').pop()!;
-  const today = await homePage.evaluate(() =>
-    new Intl.DateTimeFormat('lt-LT', {
+  const { today, yesterday } = await homePage.evaluate(() => {
+    const format = new Intl.DateTimeFormat('lt-LT', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    }).format(new Date())
-  );
+    });
+    const date = new Date();
+    const today = format.format(date);
+    date.setDate(date.getDate() - 1);
+    return { today, yesterday: format.format(date) };
+  });
   await expect(survey.getByText('Date', { exact: true })).toHaveCount(0);
 
   const trap = await addTrap(homePage);
@@ -365,13 +380,13 @@ test('edits the date on traps and defaults the survey date to today', async ({
     data: { date: today },
     samples: [
       expect.objectContaining({
-        data: expect.objectContaining({ date: today }),
+        data: expect.objectContaining({ date: yesterday }),
       }),
     ],
   });
 });
 
-test('cancels moth upload confirmation and retains its site and traps', async ({
+test('finishes moth traps and saves the survey without uploading', async ({
   homePage,
 }) => {
   await openSurvey(homePage, 'ecosystem', 'Moths');
@@ -400,7 +415,9 @@ test('cancels moth upload confirmation and retains its site and traps', async ({
   const comment = homePage.locator('#attr-page-comment');
   await comment.getByRole('textbox').fill('First moth trap');
   await comment.getByRole('button', { name: 'Back', exact: true }).click();
-  await trap.getByRole('button', { name: 'Back', exact: true }).click();
+  const emptyTrap = homePage.getByRole('switch', { name: 'No moths caught' });
+  await trap.locator('label').filter({ has: emptyTrap }).click();
+  await trap.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(survey.getByRole('link', { name: /Trap #1/ })).toBeVisible();
 
   const secondTrap = await addTrap(homePage, false);
@@ -412,7 +429,8 @@ test('cancels moth upload confirmation and retains its site and traps', async ({
   await expect(
     secondTrap.getByText('First moth trap', { exact: true })
   ).toHaveCount(0);
-  await secondTrap.getByRole('button', { name: 'Back', exact: true }).click();
+  await secondTrap.locator('label').filter({ has: emptyTrap }).click();
+  await secondTrap.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(survey.getByRole('link', { name: /Trap #2/ })).toBeVisible();
 
   await waitForStoredData(homePage, 'samplesStore', sampleId, {
@@ -423,6 +441,7 @@ test('cancels moth upload confirmation and retains its site and traps', async ({
     },
     samples: [
       expect.objectContaining({
+        metadata: expect.objectContaining({ saved: true, nothingCaught: true }),
         data: expect.objectContaining({
           comment: 'First moth trap',
           location: expect.objectContaining({
@@ -431,22 +450,26 @@ test('cancels moth upload confirmation and retains its site and traps', async ({
           }),
         }),
       }),
-      expect.objectContaining({ occurrences: [] }),
+      expect.objectContaining({
+        metadata: expect.objectContaining({ saved: true, nothingCaught: true }),
+        occurrences: [],
+      }),
     ],
   });
-  await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
+  await survey.getByRole('button', { name: 'Finish', exact: true }).click();
   const confirmation = homePage.getByRole('alertdialog');
   await expect(confirmation).toContainText(
-    'Once uploaded, this survey cannot be edited.'
+    'Your report will appear after it has uploaded.'
   );
   await confirmation
-    .getByRole('button', { name: 'Cancel', exact: true })
+    .getByRole('button', { name: 'Not yet', exact: true })
     .click();
-  await expect(homePage).toHaveURL(surveyURL);
+  await expect(homePage).toHaveURL(/\/home\/surveys\?segment=pending$/);
   await expect(homePage.locator('#survey-moth-report')).toHaveCount(0);
-  await homePage.goto('/home/surveys');
   await expect(
-    homePage.locator('#surveys-list').getByText('Draft', { exact: true })
+    homePage
+      .locator('#surveys-list')
+      .getByRole('button', { name: 'Upload', exact: true })
   ).toBeVisible();
   await homePage.goto(surveyURL);
   await expect(
@@ -481,33 +504,24 @@ test('keeps a moth photo offline and allows manual identification before finishi
   ).setFiles('src/Info/OnboardingScreensRequired/Components/images/first.jpg');
 
   await expect(trap.getByText('Unidentified', { exact: true })).toBeVisible();
-  await trap.getByRole('button', { name: 'Back', exact: true }).click();
-  await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(homePage.getByRole('alertdialog')).toContainText(
-    'Moth has not been identified'
-  );
+  await trap.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect(
+    homePage.getByRole('alertdialog', { name: 'Trap incomplete' })
+  ).toContainText('Moth has not been identified');
   await homePage.getByRole('button', { name: 'Got it', exact: true }).click();
   await expect(homePage.getByRole('alertdialog')).not.toBeVisible();
 
-  await homePage
-    .locator('#survey-moth-home')
-    .getByRole('link', { name: /Trap #1/ })
-    .click();
   await expect(trap.locator('.list-avatar img')).toBeVisible();
   await trap.getByText('Unidentified', { exact: true }).click();
   await expect(homePage).toHaveURL(/\/trap\/[^/]+\/occurrence\/[^/]+$/);
   const occurrence = homePage.locator('#survey-moth-occurrence');
   await expect(occurrence).toBeVisible();
-  await expect(occurrence.getByText('Photos', { exact: true })).toBeVisible();
-  await expect(occurrence.locator('.list-divider')).toHaveText(
-    'PhotosRe-identify'
-  );
   await expect(
     occurrence.getByRole('button', { name: 'Re-identify', exact: true })
   ).toBeEnabled();
   await expect(
     occurrence.getByText(
-      'Tap Re-identify to let the AI try again at any time.',
+      'Add 3 photos from different angles for more accurate identification.',
       {
         exact: false,
       }
@@ -556,15 +570,15 @@ test('keeps a moth photo offline and allows manual identification before finishi
     ],
   });
 
-  await occurrence.locator('.photo-picker .delete').click();
+  await occurrence.locator('.photo-picker .img img').click();
+  await homePage
+    .getByRole('button', { name: 'Delete photo', exact: true })
+    .click();
   await homePage
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Delete', exact: true })
     .click();
   await expect(occurrence.locator('.photo-picker .img img')).toHaveCount(0);
-  await expect(occurrence.locator('.list-divider')).toHaveText(
-    'PhotosRe-identify'
-  );
   await expect(
     occurrence.getByRole('button', { name: 'Re-identify', exact: true })
   ).toBeDisabled();

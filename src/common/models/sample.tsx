@@ -19,7 +19,9 @@ import beetleSurveyConfig, {
   trapDisturbanceAttr,
   trapWeatherAttr,
 } from 'Survey/Ecosystem/Beetle/config';
-import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
+import mothSurveyConfig, {
+  type trapLightTypeAttr,
+} from 'Survey/Ecosystem/Moth/config';
 import pointSurveyConfig from 'Survey/Habitat/Free/config';
 import transectSurveyConfig from 'Survey/Habitat/Structured/config';
 import soilSurveyConfig, {
@@ -35,6 +37,7 @@ import soilSurveyConfig, {
   wormCountAttr,
 } from 'Survey/Soil/Generic/config';
 import { dateAttr, MachineInvolvement, Survey } from 'Survey/common/config';
+import type repeatedLocationsBlock from 'Survey/common/repeatedLocations';
 import plantInteractions, { Interaction } from '../data/plant_interactions';
 import GPSExtension from './GPSExt';
 import Media from './image';
@@ -50,11 +53,13 @@ type Metadata = SampleMetadata & {
    */
   saved?: boolean;
   repeatVisitChosen?: boolean;
+  [repeatedLocationsBlock.id]?: string;
   nothingCaught?: boolean;
   noPlantsFound?: boolean;
   // Keep these local until the warehouse has matching sample attributes.
   trapDisturbance?: ChoiceValues<typeof trapDisturbanceAttr.choices>;
   trapWeather?: ChoiceValues<typeof trapWeatherAttr.choices>;
+  trapLightType?: ChoiceValues<typeof trapLightTypeAttr.choices>;
   /**
    * If the sample has basic top-level details entered.
    * Doesn't mean the details aren't changed and are valid though.
@@ -338,7 +343,16 @@ export default class Sample extends SampleModel<Data, Metadata> {
   }
 
   async saveRemote() {
-    // todo: remove
+    // shortcut: mark uploads locally until real uploads resume.
+    const { syncedAt } = this;
+    this.syncedAt = this.updatedAt;
+
+    try {
+      await this.save();
+    } catch (error) {
+      this.syncedAt = syncedAt;
+      throw error;
+    }
   }
 
   isPersistent() {
@@ -346,14 +360,17 @@ export default class Sample extends SampleModel<Data, Metadata> {
   }
 }
 
-export const useValidateCheck = (sample: Sample) => {
+export const useValidateCheck = (
+  sample: Sample,
+  title = 'Survey incomplete'
+) => {
   const alert = useAlert();
 
   const showValidateCheck = () => {
     const invalids = sample.validateRemote();
     if (invalids) {
       alert({
-        header: 'Survey incomplete',
+        header: title,
         skipTranslation: true,
         message: <ModelValidationMessage {...invalids} />,
         buttons: [{ text: 'Got it', role: 'cancel' }],

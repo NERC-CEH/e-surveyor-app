@@ -17,9 +17,7 @@ const ImageFooter = ({ onCrop, onDelete, image }: Props) => {
   const onCropWrap = () => onCrop(image);
 
   const onDeleteWrap = async () => {
-    const shouldDelete = await showDeletePrompt();
-    if (!shouldDelete) return;
-    onDelete(image);
+    if (await showDeletePrompt()) onDelete(image);
   };
 
   const occurrence = image.parent instanceof Occurrence ? image.parent : null;
@@ -42,6 +40,7 @@ const ImageFooter = ({ onCrop, onDelete, image }: Props) => {
           <Button
             className="shrink-0 bg-black/60 p-2 text-white data-[pressed=true]:bg-neutral-100/40"
             onPress={onDeleteWrap}
+            aria-label="Delete photo"
             fill="clear"
             shape="round"
           >

@@ -145,7 +145,6 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
             Record the exact spot so you can place the quadrat there again on
             your next visit. This is separate from the site location.
           </InfoMessage>
-          <Block block={commentAttr} {...recordAttrs} />
           {!hasSpecies && (!isDisabled || noPlantsFound) && (
             <Block
               block={noPlantsFoundBlock}
@@ -157,6 +156,7 @@ const QuadratMain = ({ subSample, photoSelect, isDisabled }: Props) => {
               }}
             />
           )}
+          <Block block={commentAttr} {...recordAttrs} />
         </div>
 
         <div className="rounded-list">

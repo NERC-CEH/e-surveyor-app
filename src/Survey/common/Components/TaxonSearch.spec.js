@@ -14,12 +14,7 @@ jest.mock(
     ({ children }) =>
       children
 );
-jest.mock(
-  './TaxonSuggestions',
-  () =>
-    ({ children }) =>
-      children
-);
+jest.mock('./TaxonSuggestions', () => () => null);
 jest.mock('models/image', () => jest.fn());
 jest.mock('models/occurrence', () => jest.fn());
 jest.mock('models/sample', () => jest.fn());

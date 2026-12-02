@@ -22,6 +22,7 @@ test('installs bundled names once and refreshes only the stale list', async ({
     await route.continue();
   });
 
+  const checklists = ['beetles', 'moths', 'plants'];
   const freshLists = () =>
     page.evaluate(async () => {
       const { db } = window as typeof window & { db: SQLiteDatabase };
@@ -36,11 +37,10 @@ test('installs bundled names once and refreshes only the stale list', async ({
   expect(fetched).toEqual([]);
   await page.clock.fastForward(preloadDelay);
   releasePlants();
-  await expect.poll(freshLists).toEqual([{ cid: 'moths' }, { cid: 'plants' }]);
-  expect(fetched.splice(0).sort()).toEqual([
-    '/assets/taxa/moths/data.json',
-    '/assets/taxa/plants/data.json',
-  ]);
+  await expect.poll(freshLists).toEqual(checklists.map(cid => ({ cid })));
+  expect(fetched.splice(0).sort()).toEqual(
+    checklists.map(cid => `/assets/taxa/${cid}/data.json`)
+  );
 
   await page.reload();
   await expect(page.locator('#welcome-page')).toBeVisible();
@@ -57,11 +57,11 @@ test('installs bundled names once and refreshes only the stale list', async ({
     });
     return rows;
   });
-  expect(lists).toEqual([{ list_cid: 'moths' }, { list_cid: 'plants' }]);
+  expect(lists).toEqual(checklists.map(list_cid => ({ list_cid })));
 
   await page.reload();
   await expect(page.locator('#welcome-page')).toBeVisible();
   await page.clock.fastForward(preloadDelay);
-  await expect.poll(freshLists).toEqual([{ cid: 'moths' }, { cid: 'plants' }]);
+  await expect.poll(freshLists).toEqual(checklists.map(cid => ({ cid })));
   expect(fetched).toEqual(['/assets/taxa/moths/data.json']);
 });

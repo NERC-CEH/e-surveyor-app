@@ -52,7 +52,11 @@ it('uses the beetle checklist and saves the selected species as manually identif
 
   // Then
   expect(list).toBe('beetles');
-  expect(children.props.children.map(choice => choice.props.children)).toEqual([
+  const [suggestions, manualChoices] = children;
+  expect(suggestions.props.children).toBeUndefined();
+  expect(
+    manualChoices.props.children.map(choice => choice.props.children)
+  ).toEqual([
     NOT_A_BEETLE.scientificName,
     'Unknown species',
     'Your record stays unidentified, with its photos available for verifiers to check after upload.',

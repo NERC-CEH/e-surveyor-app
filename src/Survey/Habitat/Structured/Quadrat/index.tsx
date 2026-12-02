@@ -137,6 +137,8 @@ const QuadratController = () => {
       });
 
       if (!shouldContinue) return;
+
+      subSample.metadata.noPlantsFound = true;
     }
 
     subSample.metadata.saved = true;

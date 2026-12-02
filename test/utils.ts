@@ -37,9 +37,26 @@ export async function selectSpecies(
     .click();
 }
 
-export async function longPress(button: Locator) {
-  const LONG_PRESS_DURATION = 600; // React Aria's long-press threshold is 500ms.
-  await button.click({ delay: LONG_PRESS_DURATION });
+export async function openManualSpeciesSearch(button: Locator) {
+  await button.click({ trial: true });
+  const bounds = await button.boundingBox();
+  if (!bounds) throw new Error('Add Species button is not visible');
+
+  const page = button.page();
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [
+      { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
+    ],
+  });
+  // Hold until the long-press action opens search, even on a busy test worker.
+  await expect(page.getByRole('searchbox')).toBeVisible();
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await session.detach();
 }
 
 export async function waitForStoredData(

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { observer } from 'mobx-react';
 import {
   Page,
@@ -7,6 +8,7 @@ import {
   Header,
   useSample,
 } from '@flumens';
+import { useIonViewDidEnter } from '@ionic/react';
 import useHeaderScroll from 'common/helpers/useHeaderScroll';
 import appModel from 'models/app';
 import Media from 'models/image';
@@ -14,6 +16,7 @@ import Occurrence from 'models/occurrence';
 import Sample from 'models/sample';
 import { useUserStatusCheck } from 'models/user';
 import TrainingModeBanner from 'Survey/common/Components/TrainingModeBanner';
+import TrapFinishButton from 'Survey/common/Components/TrapFinishButton';
 import IntroModal from './IntroModal';
 import Main from './Main';
 
@@ -25,6 +28,15 @@ const TrapController = () => {
   const { isScrolled } = useHeaderScroll();
   const toast = useToast();
   const checkUserStatus = useUserStatusCheck();
+  const [isTipsOpen, setIsTipsOpen] = useState(false);
+
+  useIonViewDidEnter(() => {
+    if (surveySample.isDisabled || !appModel.data.showMothRecordingTips) return;
+
+    appModel.data.showMothRecordingTips = false;
+    appModel.save();
+    setIsTipsOpen(true);
+  }, [surveySample]);
 
   const surveyConfig = sample.getSurvey();
 
@@ -62,11 +74,16 @@ const TrapController = () => {
     <Page id="survey-moth-trap" className="theme-ecosystem">
       <Header
         title={sample.getPrettyName()}
+        rightSlot={<TrapFinishButton trap={sample} />}
         className={`stars-background-header ${isScrolled ? 'header-scrolled' : ''}`}
         subheader={isTraining && <TrainingModeBanner />}
       />
-      <Main sample={sample} onAddSpecies={onAddSpecies} />
-      <IntroModal sample={surveySample} />
+      <Main
+        sample={sample}
+        onAddSpecies={onAddSpecies}
+        onShowTips={() => setIsTipsOpen(true)}
+      />
+      <IntroModal isOpen={isTipsOpen} onClose={() => setIsTipsOpen(false)} />
     </Page>
   );
 };

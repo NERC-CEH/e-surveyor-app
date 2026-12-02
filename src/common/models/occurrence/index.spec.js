@@ -1,7 +1,5 @@
 import beetleSurveyConfig from 'Survey/Ecosystem/Beetle/config';
-import mothSurveyConfig, {
-  UNKNOWN_SPECIES,
-} from 'Survey/Ecosystem/Moth/config';
+import mothSurveyConfig from 'Survey/Ecosystem/Moth/config';
 import { occurrenceAbundanceAttr } from 'Survey/common/config';
 import Occurrence from '.';
 import Media from '../image';
@@ -37,10 +35,9 @@ describe('Occurrence identification', () => {
     jest.useRealTimers();
   });
 
-  it('identifies and reidentifies a standalone moth without saving a record', async () => {
+  it('identifies and reidentifies a standalone moth', async () => {
     // Given
     const occurrence = new Occurrence({ media: [{}] });
-    const save = jest.spyOn(occurrence, 'save');
 
     // When
     await occurrence.identify('moth');
@@ -56,7 +53,6 @@ describe('Occurrence identification', () => {
     );
     expect(occurrence.media[0].data.identified).toBe(true);
     expect(occurrence.isIdentifying).toBe(false);
-    expect(save).not.toHaveBeenCalled();
   });
 
   it('sends all moth photos in one request and selects the highest score', async () => {
@@ -103,10 +99,8 @@ describe('Occurrence identification', () => {
   it.each([
     { suggestions: [] },
     { suggestions: [{ ...mothSuggestion, warehouseId: NaN }] },
-    { suggestions: [{ ...mothSuggestion, probability: 0 }] },
-    { suggestions: [{ ...mothSuggestion, probability: 0.4999 }] },
   ])(
-    'keeps the unknown moth fallback for $suggestions',
+    'leaves a moth unidentified without a usable match: $suggestions',
     async ({ suggestions }) => {
       // Given
       const occurrence = new Occurrence({ media: [{}, {}] });
@@ -116,19 +110,39 @@ describe('Occurrence identification', () => {
       await occurrence.identify('moth');
 
       // Then
-      expect(occurrence.data.taxon).toEqual({
-        ...UNKNOWN_SPECIES,
-        version: '1',
-        suggestions: suggestions.filter(sp => Number.isFinite(sp.warehouseId)),
-      });
+      expect(occurrence.data.taxon).toBeUndefined();
       expect(occurrence.media.every(photo => photo.data.identified)).toBe(true);
     }
   );
 
-  it.each([0.5, 0.5001])(
-    'accepts a moth suggestion with probability %p',
-    async probability => {
+  it.each(['beetle', 'moth', 'plant'])(
+    'clears the old taxon and suggestions when a new %s match scores below 50%%',
+    async group => {
       // Given
+      const occurrence = new Occurrence({
+        data: { taxon: { ...mothSuggestion, suggestions: [mothSuggestion] } },
+        media: [{}],
+      });
+      identifyImage.mockResolvedValue({
+        classifierVersion: '1',
+        suggestions: [{ ...mothSuggestion, probability: 0.4999 }],
+      });
+
+      // When
+      await occurrence.identify(group);
+
+      // Then
+      expect(occurrence.data.taxon).toBeUndefined();
+      expect(occurrence.toJSON().data.taxon).toBeUndefined();
+      expect(occurrence.media[0].data.identified).toBe(true);
+    }
+  );
+
+  it.each(['beetle', 'moth', 'plant'])(
+    'accepts a %s suggestion at 50%%',
+    async group => {
+      // Given
+      const probability = 0.5;
       const occurrence = new Occurrence({ media: [{}] });
       const suggestion = { ...mothSuggestion, probability };
       identifyImage.mockResolvedValue({
@@ -137,7 +151,7 @@ describe('Occurrence identification', () => {
       });
 
       // When
-      await occurrence.identify('moth');
+      await occurrence.identify(group);
 
       // Then
       expect(occurrence.data.taxon).toEqual(
@@ -172,10 +186,9 @@ describe('Occurrence identification', () => {
     expect(occurrence.isIdentifying).toBe(false);
   });
 
-  it('identifies and reidentifies a standalone beetle without saving a record', async () => {
+  it('identifies and reidentifies a standalone beetle', async () => {
     // Given
     const occurrence = new Occurrence({ media: [{}] });
-    const save = jest.spyOn(occurrence, 'save');
     const beetleSuggestion = {
       ...mothSuggestion,
       commonNames: ['Common Shoulderblade'],
@@ -202,7 +215,6 @@ describe('Occurrence identification', () => {
     );
     expect(occurrence.media[0].data.identified).toBe(true);
     expect(occurrence.isIdentifying).toBe(false);
-    expect(save).not.toHaveBeenCalled();
   });
 
   it('keeps an existing beetle separate when re-identification finds the same species as another record', async () => {
@@ -226,7 +238,6 @@ describe('Occurrence identification', () => {
     expect(occurrence.data.taxon.warehouseId).toBe(mothSuggestion.warehouseId);
     expect(occurrence.data[abundance]).toBe(2);
     expect(occurrence.media).toHaveLength(2);
-    expect(trap.save).toHaveBeenCalledTimes(1);
   });
 
   it('sends every beetle photo in one Waarneming request', async () => {
@@ -307,7 +318,7 @@ describe('Occurrence identification', () => {
     expect(identify).toHaveBeenCalledTimes(1);
   });
 
-  it('still identifies and saves moth survey records', async () => {
+  it('identifies a moth survey record', async () => {
     // Given
     const occurrence = new Occurrence({ media: [{}] });
     const parent = {
@@ -323,7 +334,7 @@ describe('Occurrence identification', () => {
     expect(identifyImage).toHaveBeenCalledWith(
       expect.objectContaining({ model: 'waarneming', taxonGroupId: 114 })
     );
-    expect(parent.save).toHaveBeenCalledTimes(1);
+    expect(occurrence.data.taxon.warehouseId).toBe(mothSuggestion.warehouseId);
   });
 
   it('clears the loading state when moth identification fails', async () => {

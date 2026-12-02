@@ -1,4 +1,4 @@
-import { chatboxOutline } from 'ionicons/icons';
+import { bulbOutline, chatboxOutline } from 'ionicons/icons';
 import { array, literal, number, object, string, unknown } from 'zod';
 import {
   dateFormat,
@@ -6,7 +6,11 @@ import {
   updateModelLocation,
   type SampleSubmission,
 } from '@flumens';
-import type { YesNoInputConf } from '@flumens/tailwind/dist/Survey';
+import type {
+  ChoiceInputConf,
+  YesNoInputConf,
+} from '@flumens/tailwind/dist/Survey';
+import { IonIcon } from '@ionic/react';
 import icon from 'common/images/moth-icon.svg';
 import appModel from 'common/models/app';
 import Sample from 'common/models/sample';
@@ -26,7 +30,22 @@ export const noMothsCaughtBlock = {
   title: 'No moths caught',
   description:
     "An empty trap is still a result. Tick this so it's recorded as zero.",
+  prefix: <IonIcon icon={icon} className="size-6" />,
 } as const satisfies YesNoInputConf;
+
+export const trapLightTypeAttr = {
+  // shortcut: Stored locally until the warehouse attribute is configured.
+  id: 'trapLightType',
+  type: 'choiceInput',
+  title: 'Light type',
+  appearance: 'button',
+  prefix: <IonIcon icon={bulbOutline} className="size-6" />,
+  choices: [
+    { title: 'MV light', dataName: 'mv' },
+    { title: 'LED light', dataName: 'led' },
+    { title: 'Actinic light', dataName: 'actinic' },
+  ],
+} as const satisfies ChoiceInputConf;
 
 const commentAttr = {
   menuProps: { icon: chatboxOutline, skipValueTranslation: true },
@@ -110,9 +129,13 @@ const survey: Survey = {
     occ: occurrenceConfig,
 
     create({ location } = {}) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+
       const trap = new Sample({
         data: {
           surveyId: survey.id,
+          date: dateFormatISO.format(yesterday),
           enteredSrefSystem: 4326,
           location: location ? { ...location } : location,
         },

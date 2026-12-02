@@ -88,6 +88,7 @@ export const test = base.extend<{ homePage: Page }>({
     await page.goto('/');
     await page.locator('#welcome-page ion-header ion-button').click();
     await expect(page.locator('#home-landing')).toBeVisible();
+    await waitForStoredData(page, 'mainStore', 'app', { showedWelcome: true });
 
     await page.locator('ion-tab-button[tab="home/menu"]').click();
     await page.getByRole('link', { name: 'Login', exact: true }).click();
@@ -95,7 +96,6 @@ export const test = base.extend<{ homePage: Page }>({
     await page.getByPlaceholder('Password', { exact: true }).fill('e2e-only');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.locator('#home-landing')).toBeVisible();
-    await waitForStoredData(page, 'mainStore', 'app', { showedWelcome: true });
 
     await use(page);
   },

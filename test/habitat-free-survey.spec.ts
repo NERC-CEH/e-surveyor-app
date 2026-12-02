@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import {
   expectPending,
-  longPress,
+  openManualSpeciesSearch,
   openSurvey,
   selectSite,
   selectSpecies,
@@ -28,14 +28,18 @@ test('records plants and keeps the finished survey locally after reload', async 
     homePage.getByRole('alertdialog', { name: 'Your first survey' })
   ).not.toBeVisible();
   await selectSite(homePage);
-  await longPress(
-    homePage.getByRole('button', { name: 'Plant Species', exact: true })
+  await openManualSpeciesSearch(
+    homePage.getByRole('button', { name: 'Add Species', exact: true })
   );
   await selectSpecies(homePage, 'Daisy', /Daisy/);
   await expect(
     homePage.locator('#survey-default-edit').getByText('Daisy', { exact: true })
   ).toBeVisible();
   await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(homePage).toHaveURL(/\/report$/);
+  await homePage
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Not yet' })
+    .click();
+  await expect(homePage).toHaveURL(/\/home\/surveys\?segment=pending$/);
   await expectPending(homePage, 'Habitat Free');
 });

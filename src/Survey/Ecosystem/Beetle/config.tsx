@@ -81,8 +81,6 @@ export const trapDisturbanceAttr = {
   title: 'Trap disturbed?',
   appearance: 'button',
   placeholder: notRecorded.title,
-  description:
-    'Disturbed traps are kept, but flagged so they don’t skew the results.',
   prefix: <IonIcon icon={alertCircleOutline} className="size-6" />,
   choices: [
     notRecorded,
@@ -100,7 +98,6 @@ export const trapWeatherAttr = {
   title: 'Weather (optional)',
   appearance: 'button',
   placeholder: notRecorded.title,
-  description: 'Weather is for the time the trap was out.',
   prefix: <IonIcon icon={partlySunnyOutline} className="size-6" />,
   choices: [
     notRecorded,

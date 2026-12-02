@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { expectPending } from './utils';
+import { expectPending, waitForStoredData } from './utils';
 
 test('adds a soil sample and retains its measurements', async ({
   homePage,
@@ -27,6 +27,10 @@ test('adds a soil sample and retains its measurements', async ({
   ).toHaveCount(1);
   await homePage.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(homePage).toHaveURL(/\/report$/);
+  const sampleId = homePage.url().split('/').at(-2)!;
+  await waitForStoredData(homePage, 'samplesStore', sampleId, {
+    metadata: { saved: true },
+  });
   await expectPending(homePage, 'Soil survey');
   await homePage.goto(sampleURL);
   await expect(

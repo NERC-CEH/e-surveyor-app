@@ -6,6 +6,7 @@ import Trap from '.';
 import Main from './Main';
 
 jest.mock('./Main', () => jest.fn(() => null));
+jest.mock('Survey/common/Components/TrapFinishButton', () => () => null);
 jest.mock('common/helpers/useHeaderScroll', () => () => ({}));
 jest.mock('models/app', () => ({ data: {} }));
 jest.mock('models/image', () => ({ getImageModel: jest.fn() }));
